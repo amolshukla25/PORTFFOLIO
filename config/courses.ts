@@ -66,6 +66,7 @@ import { DIGITAL_MARKETING_COURSE } from "./digital-marketing";
 import { STOCK_MARKETING_COURSE } from "./stock-marketing";
 import { PROMPT_ENGINEERING_COURSE } from "./prompt-engineering";
 import { AI_TOOLS_COURSE } from "./ai-tools";
+import { DATA_SCIENCE_COMPLETE_MODULES } from "./data-science-course-modules";
 
 export const COURSES: Course[] = [
   AI_TOOLS_COURSE,
@@ -77,11 +78,11 @@ export const COURSES: Course[] = [
   {
     id: "data-science",
     title: "Data Science: NumPy, pandas, Matplotlib, seaborn & Plotly",
-    shortDescription: "Learn five data-analysis libraries through guided notebook workshops, downloadable sales data and Easy-to-Professional practical assignments.",
-    detailedDescription: "Learn NumPy, pandas, Matplotlib, seaborn and Plotly with ten focused library lessons, 40 guided Easy-to-Professional assignments, a downloadable CSV, hints and executable reference solutions. Existing Python ecosystem, machine learning and agentic AI notes remain available as extension material. Designed for learners who know basic Python and want practical analytical skills, not more MCQs.",
+    shortDescription: "Complete data science training: Python, statistics, SQL, EDA, ML, deep learning, forecasting, MLOps and interview preparation.",
+    detailedDescription: "A complete, project-oriented data science curriculum with guided NumPy, pandas, Matplotlib, seaborn and Plotly workshops, 40 Easy-to-Professional lab assignments, SQL and Python drills, statistical inference, machine-learning model development, deep learning, time-series forecasting, MLOps, real-world case studies and a structured interview bootcamp. Includes a downloadable sales dataset, hints, reference solutions and professional handoff exercises.",
     category: ["Data Science", "NumPy", "pandas", "Matplotlib", "seaborn", "Plotly"],
-    duration: "50 hrs",
-    difficulty: "Beginner",
+    duration: "180 hrs",
+    difficulty: "Advanced",
     rating: 4.9,
     instructor: "Amol Shukla",
     iconName: "brain",
@@ -402,7 +403,8 @@ Thought: The average salary is 108,333.33 for 3 employees. I am ready to formula
 Final Answer: The team average salary is $108,333.33 across 3 employees.`
           }
         ]
-      }
+      },
+      ...DATA_SCIENCE_COMPLETE_MODULES
     ]
   }
 ];
