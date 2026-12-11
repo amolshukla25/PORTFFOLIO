@@ -271,11 +271,11 @@ function numpyFunctionPractice(lab: SkillLab): string[] {
       ];
 
       const unsolved = [
-        `1. **Predict before running:** Without executing Python, write down the exact \`shape\` and \`dtype\` returned by \`${item.example}\`, then run it to check your prediction.`,
-        `2. **Replace a Python loop:** Rewrite an equivalent task using \`${item.name}\` with zero \`for\` loops, and confirm both approaches produce the exact same values via \`assert np.allclose(...)\` or \`np.array_equal\`.`,
-        `3. **Edge-case stress test:** Test \`${item.name}\` with a boundary input (e.g., 1-element array, negative values, zero, or float vs int dtype) and note what changes or raises an error.`,
-        `4. **Memory & mutability check:** Check \`np.shares_memory\` (if an \`ndarray\` is returned) and document whether mutating the output affects the input array.`,
-        `5. **Interview explanation (2 sentences):** Explain to a non-specialist *when* you choose \`${item.name}\` over a built-in Python function or alternative NumPy method, and mention one common pitfall.`,
+        `1. **Level 1 · Warm-Up (Run & Observe):** Run \`${item.example}\` on a tiny 4-number array like \`[2, 5, 1, 2]\` and write down the exact answer you see.`,
+        `2. **Level 2 · Tweak & Predict:** Change one input number or option in \`${item.name}\`. Before hitting Run, guess what the new answer and \`shape\` will be, then check!`,
+        `3. **Level 3 · Everyday Story:** Use \`${item.name}\` on a real-life list—like 5 exam marks \`[55, 72, 88, 91, 64]\` or 4 shop prices \`[100, 250, 80, 400]\`.`,
+        `4. **Level 4 · Edge-Case Check:** Try a tricky input (for example: only 1 number \`[5]\`, a \`0\`, or decimal floats) and see if the output changes cleanly or needs a guard.`,
+        `5. **Level 5 · Explain to a Friend:** In 1–2 simple sentences, explain *when* you would pick \`${item.name}\` in a project and one mistake to avoid.`,
       ];
 
       return [

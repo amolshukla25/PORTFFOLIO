@@ -14,21 +14,21 @@ export type LabEnrichment = Partial<
 
 export const NUMPY_ENRICHMENTS_PART_1: Record<string, LabEnrichment> = {
   "numpy-arrays-indexing": {
-    whyItMatters: `### Why Arrays, Shapes & Boolean Indexing Matter
-Every real Data Science workflow starts by converting raw records into a typed NumPy \`ndarray\` and isolating only the observations you care about (e.g., high-volume orders, non-returned rows, or valid sensor readings).
+    whyItMatters: `### Why Arrays, Shapes & Filtering Matter (In Simple Words)
+Whenever you work with real data—like shop orders, student marks, or daily temperatures—you need a clean way to store numbers and quickly pick only the ones that match a rule (for example, *"show all orders of 2 or more units"*).
 
-- **Why not just Python lists?** Lists cannot filter with \`arr[arr >= 2]\` in one expression and cannot guarantee every value is an integer or float.
-- **Why inspect \`shape\` and \`dtype\` first?** 80% of silent NumPy/ML bugs come from passing a \`(12,)\` vector where a \`(12, 1)\` matrix is expected, or accidentally mixing integers with strings.
-- **Why view vs copy matters:** Basic slices (\`a[1:3]\`) share RAM with the parent array. Modifying a slice without \`.copy()\` silently corrupts your raw dataset!`,
-    explanation: `### Understanding \`ndarray\`, Indexing, Slicing & Boolean Masks
-1. **Creation & \`dtype\`:** \`np.array([...], dtype=np.int64)\` allocates one contiguous block of 64-bit integers.
-2. **Metadata Trio:**
-   - \`shape\` -> tuple of axis lengths, e.g. \`(4,)\`.
-   - \`ndim\` -> number of axes (\`1\` for a 1-D vector).
-   - \`size\` -> total element count (\`4\`).
-3. **Zero-Based Indexing & Exclusive Stop:** \`a[0]\` is the first item; \`a[1:3]\` takes indices \`1\` and \`2\` (stops *before* \`3\`).
-4. **Boolean Masking:** Writing \`a >= 2\` does not return a single True/False—it creates a **boolean mask array** \`[True, True, False, True]\`. Passing that mask inside \`a[...]\` extracts only the \`True\` positions (and always returns a **copy**, unlike a slice!).
-5. **Views vs Copies:** Slicing (\`a[:3]\`) creates a **view** pointing to the exact same memory buffer. Calling \`.copy()\` allocates independent memory so edits stay isolated.`,
+- **Why not just normal Python lists?** With a normal list, you cannot write \`marks[marks >= 50]\` in one clean line, and Python lets text accidentally sneak into a list of numbers.
+- **Why check \`shape\` and \`dtype\` first?** Think of \`shape\` as checking *"How many rows and columns are on this sheet?"* and \`dtype\` as checking *"Are these whole numbers or decimals?"* Checking them early stops most beginner errors!
+- **Why copy vs view matters:** A simple slice like \`a[1:3]\` works like a **window** looking at the same original array. If you change a value inside that window without \`.copy()\`, you accidentally edit your original data too!`,
+    explanation: `### Step-by-Step Guide to Arrays, Slicing & Filtering
+1. **Creating an Array:** \`np.array([2, 5, 1, 2], dtype=np.int64)\` packs 4 whole numbers neatly side-by-side.
+2. **Three Quick Checks:**
+   - \`shape\` -> tells you the size (e.g., \`(4,)\` means 4 items in 1 row).
+   - \`ndim\` -> tells you how many directions it has (\`1\` for a flat list, \`2\` for a table).
+   - \`size\` -> tells you the total count of numbers (\`4\`).
+3. **Picking Items (Indexing & Slicing):** Counting starts at **0** (\`a[0]\` is the 1st item). \`a[1:3]\` picks positions \`1\` and \`2\` (it always stops *before* \`3\`).
+4. **Filtering With a Yes/No Mask:** Writing \`a >= 2\` checks every number and builds a Yes/No list: \`[True, True, False, True]\`. Putting that inside \`a[...]\` keeps only the \`True\` values—and safely gives you a **brand-new copy**!
+5. **View (Window) vs Copy (Backup):** A plain slice \`a[:3]\` is a **view** (linked to \`a\`). Calling \`a[:3].copy()\` makes an independent **copy** so your original array stays untouched.`,
     codeLineByLine: [
       {
         line: "a = np.array([2, 5, 1, 2], dtype=np.int64)",
@@ -82,17 +82,17 @@ print(filter_orders([1, 2, 5, 10, 8, 0]))  # [2 5 8]`,
   },
 
   "numpy-broadcasting-statistics": {
-    whyItMatters: `### Why Broadcasting, Weighted Averages & Safe Division Matter
-In real analytics and ML preprocessing, arrays rarely have identical shapes—for example, multiplying a column of 1,000 order revenues by 3 discount scenarios, or subtracting each column's mean from a 2-D feature matrix.
+    whyItMatters: `### Why Broadcasting & Safe Division Matter (In Simple Words)
+Often your arrays have different sizes—for example, you have **11 order totals** and want to test **3 discount rates** (\`5%\`, \`10%\`, \`15%\`) all at once without writing loops or copying data.
 
-- **Broadcasting** lets NumPy pair arrays of compatible shapes *without* copying data in RAM to match sizes.
-- **Weighted averages & safe division** prevent two notorious real-world mistakes: treating a 1-unit order equally with a 100-unit order, and producing silent \`NaN\`s when dividing by a zero standard deviation.`,
-    explanation: `### Broadcasting Rules & Safe Vectorized Math
-1. **The Trailing-Axis Rule:** Compare two shapes from **right to left**. Two dimensions are compatible if they are **equal**, or **one of them is \`1\`** (or missing).
-   - Example: \`(11, 1)\` and \`(3,)\` -> align right: \`1\` vs \`3\` (compatible!), \`11\` vs missing (compatible!) -> result shape is \`(11, 3)\`.
-   - Example: \`(11,)\` and \`(3,)\` -> align right: \`11\` vs \`3\` -> **ValueError**! You must reshape \`(11,)\` to \`(11, 1)\` using \`[:, None]\`.
-2. **Elementwise \`*\` vs \`np.dot\`:** \`units * prices\` gives per-order revenue (shape \`(n,)\`). \`np.dot(units, prices)\` multiplies and sums them into a single scalar total.
-3. **Zero-Division Guard:** When standardizing \`(x - mean) / std\`, a constant feature has \`std == 0\`. Plain \`/\` yields \`NaN\` or \`inf\`. Using \`np.divide(num, den, out=np.zeros_like(num), where=den != 0)\` safely outputs \`0.0\` wherever \`den == 0\`.`,
+- **Broadcasting** is NumPy's smart shortcut: if one dimension is size \`1\`, NumPy automatically stretches it across the matching table—no extra memory wasted!
+- **Weighted averages & zero checks** prevent common real-life mistakes: giving a 1-item order the same weight as a 100-item order, or accidentally dividing by \`0\` and filling your table with \`NaN\` errors.`,
+    explanation: `### How Broadcasting Works (Read From Right to Left!)
+1. **The Golden Rule:** Compare the two shapes from **right to left**. Two sizes work together if they are **equal**, OR **one of them is \`1\`** (or missing).
+   - Example that works: \`(11, 1)\` and \`(3,)\` -> right side \`1\` stretches to \`3\`, left side \`11\` stays \`11\` -> result is a \`(11, 3)\` table!
+   - Example that fails: \`(11,)\` and \`(3,)\` -> right side \`11\` vs \`3\` don't match -> **Error!** Fix it by turning \`(11,)\` into a 1-column table \`(11, 1)\` using \`[:, None]\`.
+2. **Element-by-Element \`*\` vs \`np.dot\`:** \`units * prices\` multiplies row-by-row to give 11 revenues. \`np.dot(units, prices)\` multiplies AND adds them into one grand total.
+3. **Safe Zero-Division Guard:** If a column has the same number in every row (like \`[5, 5, 5]\`), its spread (\`std\`) is \`0\`. Dividing by \`0\` gives \`NaN\`. Using \`np.divide(num, den, out=np.zeros_like(num), where=den != 0)\` safely puts \`0.0\` instead of crashing or creating \`NaN\`.`,
     codeLineByLine: [
       {
         line: "units = net['units'].to_numpy()",
@@ -226,21 +226,21 @@ print(diffs)  # [ 5 -3  8]`,
   },
 
   "numpy-two-dimensional-arrays": {
-    whyItMatters: `### Why 2-D Matrices & Explicit \`axis\` Control Matter
-Almost all tabular data and ML inputs (\`X\`) are **2-D matrices** of shape \`(rows, columns)\`—each row is an observation (order, customer, image sample) and each column is a feature (units, price, age).
+    whyItMatters: `### Why 2-D Tables (Rows & Columns) Matter
+Think of almost every Excel sheet or database table: every **row** is one record (like one student or one order), and every **column** is one detail (like \`units\` or \`price\`).
 
-Mastering \`[row, col]\` slicing and \`axis=0\` vs \`axis=1\` aggregations is essential for feature scaling, covariance matrices, confusion matrices, and neural network linear layers.`,
-    explanation: `### 2-D Indexing & Understanding \`axis=0\` vs \`axis=1\`
-1. **Shape \`(rows, cols)\`:** \`axis=0\` runs **down** the rows; \`axis=1\` runs **across** the columns.
-2. **Comma Indexing \`matrix[row_slice, col_slice]\`:**
-   - \`matrix[0]\` -> entire first row (shape \`(2,)\`).
-   - \`matrix[:, 0]\` -> all rows of column 0 (shape \`(12,)\`).
-   - \`matrix[:3, 1]\` -> first 3 rows of column 1.
-3. **Mental Trick for \`axis\` in Reductions (\`sum\`, \`mean\`, \`max\`):**
-   - Think of \`axis\` as **which axis gets collapsed**!
-   - \`matrix.sum(axis=0)\` collapses the 12 rows -> leaves **1 value per column** (shape \`(2,)\`).
-   - \`matrix.sum(axis=1)\` collapses the 2 columns -> leaves **1 value per row** (shape \`(12,)\`).
-4. **Transpose (\`matrix.T\`):** Swaps rows and columns: \`(12, 2)\` becomes \`(2, 12)\` as a zero-copy view.`,
+In NumPy, a table like that is a **2-D array** with \`shape = (rows, columns)\`. Learning \`matrix[row, col]\` and \`axis=0\` vs \`axis=1\` lets you summarize columns or rows cleanly in one line.`,
+    explanation: `### Simple Guide to 2-D Tables & \`axis=0\` vs \`axis=1\`
+1. **Reading \`shape\`:** \`(12, 2)\` simply means **12 rows and 2 columns**.
+2. **Picking Cells With One Comma \`matrix[row, col]\`:**
+   - \`matrix[0]\` -> picks the entire 1st row.
+   - \`matrix[:, 0]\` -> \`:\` means *"all rows"*, \`0\` means *"1st column"* (all units!).
+   - \`matrix[:3, 1]\` -> first 3 rows of the 2nd column.
+3. **Easy Trick for \`axis=0\` vs \`axis=1\`:**
+   - Think of \`axis\` as **which direction gets squished together**!
+   - \`matrix.sum(axis=0)\` squishes all 12 rows down -> leaves **1 total per column** (like summing down a spreadsheet column).
+   - \`matrix.sum(axis=1)\` squishes the 2 columns across -> leaves **1 total per row**.
+4. **Flipping Rows & Columns (\`matrix.T\`):** Turns a \`(12, 2)\` table sideways into \`(2, 12)\` without copying data.`,
     codeLineByLine: [
       {
         line: "matrix = df[['units','unit_price']].to_numpy()",

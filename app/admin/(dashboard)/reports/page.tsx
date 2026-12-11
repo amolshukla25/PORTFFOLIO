@@ -1,4 +1,5 @@
 import {
+  CalendarCheck,
   CalendarRange,
   Clock,
   FileBarChart,
@@ -11,6 +12,7 @@ import Link from "next/link";
 
 import { ReportExport } from "@/components/admin/report-export";
 import { EmptyState } from "@/components/common/empty-state";
+import { MotionBarChart } from "@/components/portal/motion-charts";
 import { PageHeader } from "@/components/portal/portal-page-header";
 import { StarDisplay } from "@/components/common/star-rating";
 import { StatCard } from "@/components/common/stat-card";
@@ -19,6 +21,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select } from "@/components/ui/select";
 import {
   Table,
   TableBody,
@@ -59,23 +62,24 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
   const requestedDate = firstValue(params.date);
   const date =
     requestedDate && isValidDateKey(requestedDate) ? requestedDate : todayKey();
+  const batchId = firstValue(params.batchId) ?? "";
 
-  const report = await buildReport(period, fromDateKey(date));
+  const report = await buildReport(period, fromDateKey(date), batchId || undefined);
 
   const hasStudents = report.students.length > 0;
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Reports"
+        title="Reports & analytics"
         description={`${report.range.label} · ${shortDate(
           report.range.from
         )} to ${shortDate(report.range.to)}`}
       >
-        <ReportExport report={report} period={period} date={date} />
+        <ReportExport report={report} period={period} date={date} batchId={batchId || undefined} />
       </PageHeader>
 
-      <Card className="border-border/60">
+      <Card className="portal-surface border-border/80">
         <CardContent className="flex flex-wrap items-end justify-between gap-4 p-5">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -83,7 +87,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             </p>
             <div className="flex items-center gap-2">
               <Link
-                href={`/admin/reports?period=weekly&date=${date}`}
+                href={`/admin/reports?period=weekly&date=${date}${batchId ? `&batchId=${batchId}` : ""}`}
                 className={buttonVariants({
                   variant: period === "weekly" ? "default" : "outline",
                   size: "sm",
@@ -92,7 +96,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                 Weekly report
               </Link>
               <Link
-                href={`/admin/reports?period=monthly&date=${date}`}
+                href={`/admin/reports?period=monthly&date=${date}${batchId ? `&batchId=${batchId}` : ""}`}
                 className={buttonVariants({
                   variant: period === "monthly" ? "default" : "outline",
                   size: "sm",
@@ -109,6 +113,24 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
             className="flex flex-wrap items-end gap-3"
           >
             <input type="hidden" name="period" value={period} />
+            <div className="space-y-1.5">
+              <Label htmlFor="batchId" className="text-xs">
+                Batch
+              </Label>
+              <Select
+                id="batchId"
+                name="batchId"
+                defaultValue={batchId}
+                className="h-9 w-48"
+              >
+                <option value="">All active batches</option>
+                {report.batches.map((b) => (
+                  <option key={b._id} value={b._id}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
             <div className="space-y-1.5">
               <Label htmlFor="date" className="text-xs">
                 Pick any date in the range
@@ -137,18 +159,18 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
           hint={`${hasStudents ? report.students.filter((student) => student.daysLogged > 0).length : 0} logged at least once`}
         />
         <StatCard
-          label="Activity entries"
-          value={report.summary.daysLogged}
-          icon={FileBarChart}
-          tone="accent"
-          hint={report.range.label}
+          label="Attendance rate"
+          value={report.summary.attendanceMarked > 0 ? `${report.summary.attendanceRate}%` : "—"}
+          icon={CalendarCheck}
+          tone="success"
+          hint={`${report.summary.attendanceMarked} roll-call mark${report.summary.attendanceMarked === 1 ? "" : "s"}`}
         />
         <StatCard
           label="Average feedback"
           value={report.summary.avgRating ? report.summary.avgRating.toFixed(1) : "—"}
           icon={Star}
           tone="star"
-          hint="1 = poor session, 5 = excellent"
+          hint={`${report.summary.daysLogged} activity logs · ${report.summary.totalHours}h`}
         />
         <StatCard
           label="Pending submissions"
@@ -159,7 +181,36 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
         />
       </div>
 
-      <Card className="border-border/60">
+      {/* Motion Visual Analytics Charts */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <MotionBarChart
+          title="Attendance rate by student"
+          subtitle="Percentage of marked sessions attended (Present or Late)"
+          items={report.students.slice(0, 8).map((s) => ({
+            label: s.name,
+            value: s.attendancePresent,
+            max: Math.max(s.attendanceMarked, 1),
+            hint:
+              s.attendanceMarked > 0
+                ? `${s.attendancePresent}/${s.attendanceMarked} (${s.attendanceRate}%)`
+                : "Not marked",
+            tone: s.attendanceRate >= 75 ? "success" : "amber",
+          }))}
+        />
+        <MotionBarChart
+          title="Assignment submission rates"
+          subtitle="Submitted vs expected per assignment in this range"
+          items={report.assignments.slice(0, 8).map((a) => ({
+            label: a.title,
+            value: a.submittedCount,
+            max: Math.max(a.expectedCount, 1),
+            hint: `${a.submittedCount}/${a.expectedCount} (${a.submitRate}%)`,
+            tone: a.submitRate >= 80 ? "accent" : "indigo",
+          }))}
+        />
+      </div>
+
+      <Card className="portal-surface border-border/80">
         <CardHeader className="flex-row items-center justify-between space-y-0">
           <CardTitle className="text-base">Student activity</CardTitle>
           <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -180,6 +231,7 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                 <TableRow>
                   <TableHead>Student</TableHead>
                   <TableHead>Batch</TableHead>
+                  <TableHead>Attendance</TableHead>
                   <TableHead>Days logged</TableHead>
                   <TableHead>Sessions attended</TableHead>
                   <TableHead>Average feedback</TableHead>
@@ -198,6 +250,23 @@ export default async function ReportsPage({ searchParams }: ReportsPageProps) {
                     </TableCell>
                     <TableCell>
                       <Badge variant="accent">{student.batchName}</Badge>
+                    </TableCell>
+                    <TableCell>
+                      {student.attendanceMarked === 0 ? (
+                        <span className="text-xs text-muted-foreground">—</span>
+                      ) : (
+                        <Badge
+                          variant={
+                            student.attendanceRate >= 75
+                              ? "success"
+                              : student.attendanceRate >= 50
+                                ? "star"
+                                : "destructive"
+                          }
+                        >
+                          {student.attendancePresent}/{student.attendanceMarked} ({student.attendanceRate}%)
+                        </Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       {student.daysLogged === 0 ? (

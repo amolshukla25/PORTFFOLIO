@@ -1,6 +1,10 @@
 import "./globals.css";
 
-import { Inter as FontSans, Space_Grotesk as FontHeading } from "next/font/google";
+import {
+  Inter as FontSans,
+  JetBrains_Mono as FontMono,
+  Space_Grotesk as FontHeading,
+} from "next/font/google";
 
 import { ThemeProvider } from "@/components/common/theme-provider";
 import { Toaster } from "@/components/ui/toaster";
@@ -19,6 +23,12 @@ const fontSans = FontSans({
 const fontHeading = FontHeading({
   subsets: ["latin"],
   variable: "--font-heading",
+});
+
+// Crisp monospace font for code snippets, terminal outputs, and array cells.
+const fontMono = FontMono({
+  subsets: ["latin"],
+  variable: "--font-mono",
 });
 
 interface RootLayoutProps {
@@ -105,7 +115,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
         className={cn(
           "min-h-screen bg-background font-sans antialiased",
           fontSans.variable,
-          fontHeading.variable
+          fontHeading.variable,
+          fontMono.variable
         )}
       >
         <ThemeProvider

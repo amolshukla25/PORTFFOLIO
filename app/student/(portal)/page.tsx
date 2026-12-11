@@ -9,14 +9,21 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { EmptyState } from "@/components/common/empty-state";
-import { PageHeader } from "@/components/portal/portal-page-header";
+import { AttendanceRing, PortalHeroBanner } from "@/components/portal/motion-charts";
 import { StarDisplay } from "@/components/common/star-rating";
 import { StatCard } from "@/components/common/stat-card";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getSession } from "@/lib/auth";
-import { Activity, Assignment, Submission } from "@/lib/db/models";
+import {
+  Activity,
+  Assignment,
+  Attendance,
+  Batch,
+  FeedPost,
+  Submission,
+} from "@/lib/db/models";
 import { formatDay, shortDate, toDateKey, todayKey } from "@/lib/dates";
 import { connectToDatabase } from "@/lib/mongodb";
 
@@ -33,19 +40,47 @@ export default async function StudentDashboardPage() {
   const studentId = session.userId;
   const today = todayKey();
 
-  const [todayLog, recentLogs, activityRows, assignments, submissions] =
-    await Promise.all([
-      Activity.findOne({ student: studentId, date: today }).lean(),
-      Activity.find({ student: studentId })
-        .sort({ date: -1 })
-        .limit(5)
-        .lean(),
-      Activity.find({ student: studentId }).select("date rating").lean(),
+  const [
+    todayLog,
+    recentLogs,
+    activityRows,
+    assignments,
+    submissions,
+    attendanceRows,
+    feedPosts,
+    batchDoc,
+  ] = await Promise.all([
+    Activity.findOne({ student: studentId, date: today }).lean(),
+    Activity.find({ student: studentId }).sort({ date: -1 }).limit(5).lean(),
+    Activity.find({ student: studentId }).select("date rating").lean(),
+    session.batchId
+      ? Assignment.find({ batch: session.batchId }).sort({ givenAt: -1 }).lean()
+      : Promise.resolve([]),
+    Submission.find({ student: studentId }).select("assignment").lean(),
+    Attendance.find({ student: studentId }).select("status").lean(),
+    FeedPost.find(
       session.batchId
-        ? Assignment.find({ batch: session.batchId }).sort({ givenAt: -1 }).lean()
-        : Promise.resolve([]),
-      Submission.find({ student: studentId }).select("assignment").lean(),
-    ]);
+        ? { $or: [{ batch: null }, { batch: session.batchId }] }
+        : { batch: null }
+    )
+      .sort({ pinned: -1, createdAt: -1 })
+      .limit(3)
+      .lean(),
+    session.batchId
+      ? Batch.findById(session.batchId).select("name").lean()
+      : Promise.resolve(null),
+  ]);
+  const batchName = batchDoc?.name ?? null;
+
+  const attCounts = { present: 0, late: 0, absent: 0, excused: 0 };
+  for (const r of attendanceRows) {
+    if (r.status in attCounts) attCounts[r.status as keyof typeof attCounts] += 1;
+  }
+  const attTotal = attendanceRows.length;
+  const attRate =
+    attTotal > 0
+      ? Math.round(((attCounts.present + attCounts.late) / attTotal) * 100)
+      : 100;
 
   const submittedIds = new Set(submissions.map((row) => String(row.assignment)));
   const pending = assignments.filter(
@@ -73,14 +108,41 @@ export default async function StudentDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`Hi ${session.name.split(" ")[0]}`}
-        description="Log today's session — what it covered, your 1–5 feedback and a remark."
+      <PortalHeroBanner
+        eyebrow={batchName ? `Batch: ${batchName}` : "Student Learning Portal"}
+        title={`Hi ${session.name.split(" ")[0]}, keep building momentum`}
+        subtitle="Check your official attendance, stay updated on the class feed, log daily sessions, and submit batch assignments."
+        imageSrc="/courses/numpy-axes-broadcasting.jpg"
+        imageAlt="Student learning journey visual"
       >
-        <Link href="/student/activity" className={buttonVariants({ size: "sm" })}>
+        <Link
+          href="/student/activity"
+          className="inline-flex h-9 items-center rounded-xl bg-cyan-400 px-3.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300"
+        >
           {todayLog ? "Update today's session" : "Log today's session"}
         </Link>
-      </PageHeader>
+        <Link
+          href="/student/attendance"
+          className="inline-flex h-9 items-center rounded-xl border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+        >
+          My attendance ({attRate}%)
+        </Link>
+        <Link
+          href="/student/feed"
+          className="inline-flex h-9 items-center rounded-xl border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+        >
+          Class feed ({feedPosts.length})
+        </Link>
+      </PortalHeroBanner>
+
+      <AttendanceRing
+        rate={attRate}
+        present={attCounts.present}
+        late={attCounts.late}
+        absent={attCounts.absent}
+        excused={attCounts.excused}
+        total={attTotal}
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
@@ -122,7 +184,42 @@ export default async function StudentDashboardPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="border-border/60">
+        <Card className="portal-surface border-border/80">
+        <CardHeader className="flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-base">Latest class feed updates</CardTitle>
+          <Link
+            href="/student/feed"
+            className="text-xs font-medium text-accent hover:underline"
+          >
+            Open feed
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {feedPosts.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              No announcements posted by your trainer yet.
+            </p>
+          ) : (
+            <ul className="divide-y divide-border/60">
+              {feedPosts.map((post) => (
+                <li key={String(post._id)} className="py-2.5 first:pt-0 last:pb-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-foreground">{post.title}</p>
+                    <Badge variant="outline">{post.kind}</Badge>
+                  </div>
+                  {post.body ? (
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      {post.body}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="border-border/60">
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle className="text-base">Today&apos;s check-in</CardTitle>
             <Link
@@ -164,7 +261,42 @@ export default async function StudentDashboardPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-border/60">
+        <Card className="portal-surface border-border/80">
+        <CardHeader className="flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-base">Latest class feed updates</CardTitle>
+          <Link
+            href="/student/feed"
+            className="text-xs font-medium text-accent hover:underline"
+          >
+            Open feed
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {feedPosts.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              No announcements posted by your trainer yet.
+            </p>
+          ) : (
+            <ul className="divide-y divide-border/60">
+              {feedPosts.map((post) => (
+                <li key={String(post._id)} className="py-2.5 first:pt-0 last:pb-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-foreground">{post.title}</p>
+                    <Badge variant="outline">{post.kind}</Badge>
+                  </div>
+                  {post.body ? (
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      {post.body}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="border-border/60">
           <CardHeader className="flex-row items-center justify-between space-y-0">
             <CardTitle className="text-base">Assignments</CardTitle>
             <Link
@@ -217,6 +349,41 @@ export default async function StudentDashboardPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Card className="portal-surface border-border/80">
+        <CardHeader className="flex-row items-center justify-between space-y-0">
+          <CardTitle className="text-base">Latest class feed updates</CardTitle>
+          <Link
+            href="/student/feed"
+            className="text-xs font-medium text-accent hover:underline"
+          >
+            Open feed
+          </Link>
+        </CardHeader>
+        <CardContent>
+          {feedPosts.length === 0 ? (
+            <p className="text-xs text-muted-foreground">
+              No announcements posted by your trainer yet.
+            </p>
+          ) : (
+            <ul className="divide-y divide-border/60">
+              {feedPosts.map((post) => (
+                <li key={String(post._id)} className="py-2.5 first:pt-0 last:pb-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-medium text-foreground">{post.title}</p>
+                    <Badge variant="outline">{post.kind}</Badge>
+                  </div>
+                  {post.body ? (
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      {post.body}
+                    </p>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+        </CardContent>
+      </Card>
 
       <Card className="border-border/60">
         <CardHeader className="flex-row items-center justify-between space-y-0">

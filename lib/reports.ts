@@ -1,4 +1,11 @@
-import { Activity, Assignment, Batch, Submission, User } from "@/lib/db/models";
+import {
+  Activity,
+  Assignment,
+  Attendance,
+  Batch,
+  Submission,
+  User,
+} from "@/lib/db/models";
 import { formatDay, fromDateKey, rangeForPeriod, type PeriodKind } from "@/lib/dates";
 import { connectToDatabase } from "@/lib/mongodb";
 
@@ -14,6 +21,9 @@ export interface ReportStudent {
   email: string;
   batchName: string;
   daysLogged: number;
+  attendancePresent: number;
+  attendanceMarked: number;
+  attendanceRate: number;
   avgRating: number;
   totalHours: number;
   lastLoggedAt: string | null;
@@ -36,10 +46,14 @@ export interface ReportAssignment {
 export interface ActivityReport {
   range: { from: string; to: string; label: string };
   period: PeriodKind;
+  batchId: string | null;
+  batches: { _id: string; name: string }[];
   summary: {
     students: number;
     daysLogged: number;
     totalLogs: number;
+    attendanceMarked: number;
+    attendanceRate: number;
     avgRating: number;
     totalHours: number;
     assignments: number;
@@ -56,7 +70,8 @@ function round1(value: number): number {
 
 export async function buildReport(
   period: PeriodKind,
-  anchor: Date
+  anchor: Date,
+  batchId?: string
 ): Promise<ActivityReport> {
   await connectToDatabase();
 
@@ -66,18 +81,42 @@ export async function buildReport(
   const rangeEnd = fromDateKey(range.to);
   rangeEnd.setHours(23, 59, 59, 999);
 
-  const [roster, logs, batches, assignments] = await Promise.all([
-    User.find({ role: "student", active: true })
+  const studentFilter: Record<string, unknown> = {
+    role: "student",
+    active: true,
+  };
+  const logFilter: Record<string, unknown> = {
+    date: { $gte: range.from, $lte: range.to },
+  };
+  const assignmentFilter: Record<string, unknown> = {
+    givenAt: { $gte: rangeStart, $lte: rangeEnd },
+  };
+  const attendanceFilter: Record<string, unknown> = {
+    date: { $gte: range.from, $lte: range.to },
+  };
+
+  if (batchId) {
+    studentFilter.batch = batchId;
+    logFilter.batch = batchId;
+    assignmentFilter.batch = batchId;
+    attendanceFilter.batch = batchId;
+  }
+
+  const [roster, logs, batches, assignments, attendanceRows] = await Promise.all([
+    User.find(studentFilter)
       .select("name email batch")
       .sort({ name: 1 })
       .lean(),
-    Activity.find({ date: { $gte: range.from, $lte: range.to } })
+    Activity.find(logFilter)
       .select("student date session topic hours rating")
       .lean(),
-    Batch.find().select("name").lean(),
-    Assignment.find({ givenAt: { $gte: rangeStart, $lte: rangeEnd } })
+    Batch.find().select("name").sort({ name: 1 }).lean(),
+    Assignment.find(assignmentFilter)
       .select("batch title givenAt dueDate")
       .sort({ givenAt: -1 })
+      .lean(),
+    Attendance.find(attendanceFilter)
+      .select("student date status")
       .lean(),
   ]);
 
@@ -124,8 +163,26 @@ export async function buildReport(
     else logsByStudent.set(key, [entry]);
   }
 
+  const attendanceByStudent = new Map<
+    string,
+    { present: number; marked: number }
+  >();
+  for (const row of attendanceRows) {
+    const key = String(row.student);
+    const cur = attendanceByStudent.get(key) ?? { present: 0, marked: 0 };
+    cur.marked += 1;
+    if (row.status === "present" || row.status === "late") {
+      cur.present += 1;
+    }
+    attendanceByStudent.set(key, cur);
+  }
+
   const students: ReportStudent[] = roster.map((student) => {
     const entries = logsByStudent.get(String(student._id)) ?? [];
+    const att = attendanceByStudent.get(String(student._id)) ?? {
+      present: 0,
+      marked: 0,
+    };
     const rated = entries.map((entry) => entry.rating);
     const hours = entries.reduce((total, entry) => total + (entry.hours ?? 0), 0);
     const dayKeys = entries.map((entry) => entry.date).sort();
@@ -138,6 +195,10 @@ export async function buildReport(
         ? batchNameById.get(String(student.batch)) ?? "Unassigned"
         : "Unassigned",
       daysLogged: entries.length,
+      attendancePresent: att.present,
+      attendanceMarked: att.marked,
+      attendanceRate:
+        att.marked > 0 ? Math.round((att.present / att.marked) * 100) : 0,
       avgRating: rated.length
         ? round1(rated.reduce((total, value) => total + value, 0) / rated.length)
         : 0,
@@ -181,14 +242,29 @@ export async function buildReport(
 
   const ratings = logs.map((log) => log.rating);
   const totalHours = logs.reduce((total, log) => total + (log.hours ?? 0), 0);
+  const totalAttendanceMarked = students.reduce(
+    (sum, s) => sum + s.attendanceMarked,
+    0
+  );
+  const totalAttendancePresent = students.reduce(
+    (sum, s) => sum + s.attendancePresent,
+    0
+  );
 
   return {
     range: { from: range.from, to: range.to, label: range.label },
     period,
+    batchId: batchId || null,
+    batches: batches.map((b) => ({ _id: String(b._id), name: b.name })),
     summary: {
       students: roster.length,
       daysLogged: logs.length,
       totalLogs: logs.length,
+      attendanceMarked: totalAttendanceMarked,
+      attendanceRate:
+        totalAttendanceMarked > 0
+          ? Math.round((totalAttendancePresent / totalAttendanceMarked) * 100)
+          : 0,
       avgRating: ratings.length
         ? round1(ratings.reduce((total, value) => total + value, 0) / ratings.length)
         : 0,
@@ -233,6 +309,8 @@ export function reportToCsv(report: ActivityReport): string {
   rows.push(csvRow(["From", report.range.from]));
   rows.push(csvRow(["To", report.range.to]));
   rows.push(csvRow(["Students", report.summary.students]));
+  rows.push(csvRow(["Attendance rate %", report.summary.attendanceRate]));
+  rows.push(csvRow(["Attendance records", report.summary.attendanceMarked]));
   rows.push(csvRow(["Days logged", report.summary.daysLogged]));
   rows.push(csvRow(["Total logs", report.summary.totalLogs]));
   rows.push(csvRow(["Average rating", report.summary.avgRating]));
@@ -248,6 +326,8 @@ export function reportToCsv(report: ActivityReport): string {
       "Name",
       "Email",
       "Batch",
+      "Attendance",
+      "Attendance %",
       "Days logged",
       "Average rating",
       "Total hours",
@@ -265,6 +345,8 @@ export function reportToCsv(report: ActivityReport): string {
           student.name,
           student.email,
           student.batchName,
+          `${student.attendancePresent}/${student.attendanceMarked}`,
+          `${student.attendanceRate}%`,
           student.daysLogged,
           student.avgRating,
           student.totalHours,

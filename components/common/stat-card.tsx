@@ -37,7 +37,7 @@ export function StatCard({
     <MotionCard className="h-full">
       <Card
         className={cn(
-          "h-full border-border/70 transition-shadow hover:shadow-sm",
+          "portal-surface h-full border-border/80",
           className
         )}
       >

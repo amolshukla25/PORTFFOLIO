@@ -1,18 +1,18 @@
 import type { SkillLab } from "../skill-labs";
 
 /**
- * Foundational opening lesson for the NumPy module:
- * answers "What is NumPy?", "Why is it used?", "What is its purpose?",
- * and compares Python lists vs NumPy ndarrays vs pandas DataFrames.
+ * Beginner-friendly opening lesson for the NumPy module:
+ * explains What NumPy is, Why we need it, Everyday analogies,
+ * and a scientifically scaffolded Easy -> Pro practice ladder.
  */
 export const NUMPY_INTRO_LAB: SkillLab = {
   id: "numpy-what-why-purpose",
   title: "What is NumPy? Purpose, Memory Model & Why Data Scientists Use It",
   summary:
-    "Understand what NumPy is, why standard Python lists struggle on numerical data, how NumPy's contiguous ndarray works under the hood, and where NumPy sits in the AI/ML stack.",
+    "Learn what NumPy is in simple words, why normal Python lists become slow on big numbers, and how NumPy packs numbers neatly so math runs fast.",
   duration: "75 mins",
   readingTime: "14 mins read",
-  customSetup: `No external dataset is required for this first lesson—you only need Python and NumPy:
+  customSetup: `You do not need any CSV file for this first lesson. Just install NumPy once in your Python environment:
 
 \`\`\`bash
 python -m venv .venv
@@ -20,65 +20,63 @@ python -m venv .venv
 python -m pip install numpy
 \`\`\`
 
-You can also run the interactive practice exercises at the bottom of this page directly in your browser without installing anything locally.`,
-  whyItMatters: `### What Is NumPy?
-**NumPy** (short for **Numerical Python**) is the foundational open-source library for fast numerical and array computing in Python. Created by **Travis Oliphant in 2005** (unifying earlier libraries *Numeric* and *Numarray*), NumPy introduces one core data structure: the **\`ndarray\`** (N-dimensional array).
+You can also scroll to the **Interactive Practice** box at the bottom of this page to write and test NumPy code right inside your browser.`,
+  whyItMatters: `### What Is NumPy? (In Plain English)
+**NumPy** stands for **Numerical Python**. It is a free Python library created in **2005 by Travis Oliphant** to make working with lists and tables of numbers **simple, clean, and super fast**.
 
-### Why Is NumPy Used? (The Problem It Solves)
-Standard Python **lists** were built for flexibility, not heavy math:
-1. **Scattered Memory (Pointer Indirection):** A Python \`list\` does not store numbers directly side-by-side. It stores an array of *memory pointers*, and each pointer points to a separate Python \`int\` or \`float\` object scattered across RAM. Each object also carries reference counts and type headers (~28+ bytes per integer instead of 8 bytes).
-2. **Slow Python Loops:** When you add 10% to 1,000,000 prices in a Python \`for\` loop, Python has to check the data type of *every single element* one by one at runtime.
-3. **No Built-in Matrix / Vector Math:** In plain Python, \`[1, 2, 3] * 2\` duplicates the list to \`[1, 2, 3, 1, 2, 3]\` instead of multiplying each number by 2!
+Instead of a normal Python \`list\`, NumPy gives you a special container called an **\`ndarray\`** (which simply means **N-dimensional array** — a neat 1-D list, 2-D table, or 3-D grid of numbers).
 
-**How NumPy solves this:**
-- **Homogeneous Contiguous Memory:** All elements share **one fixed data type** (\`dtype\`, e.g., \`int64\` or \`float64\`) and sit **back-to-back in a single contiguous block of RAM**.
-- **Compiled C / Fortran Backend:** Operations like \`arr * 2\` or \`arr.sum()\` hand the whole memory buffer to pre-compiled C/BLAS routines (and CPU SIMD vector instructions), eliminating Python's per-element interpreter loop overhead.
+### Why Do We Need NumPy? (The Grocery Bag vs. Egg Carton Analogy)
+Imagine you bought **1,000,000 eggs**:
+- **A normal Python \`list\`** is like putting every single egg inside its own separate plastic bag, writing a name tag on it, and tossing the bags all over a huge room. Even to add \`+1\` to every price, Python has to walk to each bag, open it, check *"Is this a number or a word?"*, do the math, and pack it again. That takes a lot of memory and time!
+- **A NumPy \`ndarray\`** is like a **neat egg carton**: every slot holds the **exact same kind of number** (for example, all whole numbers or all decimals), sitting **right next to each other in one row**. Because NumPy already knows every slot is a number, it hands the whole carton to super-fast C code behind the scenes and updates all 1,000,000 numbers in one quick sweep!
+
+Even simpler: in normal Python, \`[10, 20, 30] * 2\` gives \`[10, 20, 30, 10, 20, 30]\` (it just repeats the list!). In NumPy, \`np.array([10, 20, 30]) * 2\` gives \`[20, 40, 60]\` — actual math!
 
 ### What Is the Purpose of NumPy in Data Science & AI?
-NumPy is the **bedrock engine** of the entire Python Data Science and AI ecosystem:
-- **pandas** stores every DataFrame column internally as NumPy (or Arrow) arrays.
-- **scikit-learn** expects NumPy 2-D feature matrices \`X\` and 1-D target vectors \`y\`.
-- **Matplotlib & Seaborn** plot values stored in NumPy arrays.
-- **SciPy** builds scientific optimization, statistics, and signal processing on top of NumPy.
-- **PyTorch & TensorFlow** mirror NumPy's exact API (\`shape\`, \`ndim\`, \`dtype\`, broadcasting, slicing) for GPU tensors.
+Almost every major Python Data Science and AI tool is built **on top of NumPy**:
+- **pandas** uses NumPy arrays under the hood to store table columns.
+- **Matplotlib & Seaborn** plot numbers stored in NumPy arrays.
+- **scikit-learn** (Machine Learning) expects your training data as a 2-D NumPy table \`X\` and 1-D answers \`y\`.
+- **PyTorch & TensorFlow** (Deep Learning) copy NumPy's exact design (\`shape\`, \`dtype\`, slicing) for GPU tensors.
 
-### Real-World Applications of NumPy
-| Domain | How Data Is Represented as a NumPy \`ndarray\` | Dimension |
+### Real-Life Examples of NumPy Grids
+| Real-World Data | How NumPy Stores It | Dimensions |
 |---|---|---|
-| **Sales & Finance** | Daily prices, returns, order quantities | 1-D vector \`(n,)\` |
-| **Machine Learning Tabular Data** | \`n\` samples × \`m\` features matrix | 2-D matrix \`(n, m)\` |
-| **Images & Computer Vision** | Height × Width × RGB color channels | 3-D tensor \`(H, W, 3)\` |
-| **Video / Deep Learning Batches** | Batch × Height × Width × Channels | 4-D tensor \`(B, H, W, C)\` |`,
+| **Daily temperatures or item prices** | One flat row of numbers | 1-D (like \`[30, 32, 31]\`) |
+| **Student marks table (rows = students, cols = subjects)** | A table with rows and columns | 2-D (rows × columns) |
+| **Color photo (height × width × Red/Green/Blue)** | Stacked layers of color grids | 3-D |`,
 
   explanation: `### Python \`list\` vs NumPy \`ndarray\` vs pandas \`DataFrame\`
-Choosing the right tool is a classic beginner and interview question:
+Beginners often ask: *"When should I use which one?"* Here is the simple rule:
 
-| Feature | Python \`list\` | NumPy \`ndarray\` | pandas \`DataFrame\` |
+| Tool | Best Analogy | What It Holds | When to Use It |
 |---|---|---|---|
-| **Data types** | Mixed (\`[1, "a", True]\`) | Single uniform \`dtype\` | Mixed *across* columns, uniform *within* a column |
-| **Memory layout** | Scattered pointers to objects | Contiguous raw bytes | Column-wise NumPy/Arrow buffers + index labels |
-| **Math operators** | \`[1, 2] * 2 == [1, 2, 1, 2]\` | \`np.array([1, 2]) * 2 == [2, 4]\` | Column-aligned math with labels |
-| **Best used for** | General scripting, small collections, building records | Fast numerical math, linear algebra, ML matrices, simulations | Cleaning CSV/SQL tables, mixed types, groupby, joins |
+| **Python \`list\`** | A flexible backpack | Anything mixed together (\`[1, "apple", True]\`) | Small general lists or collecting items one by one |
+| **NumPy \`ndarray\`** | An egg carton | **One type of number** packed tightly together | Fast math, averages, filtering, tables of numbers, ML |
+| **pandas \`DataFrame\`** | An Excel spreadsheet | Named columns with mixed types (dates, names, prices) | Reading CSV files, cleaning messy data, grouping by city |
 
-### The 4 Core Properties of Every NumPy Array
-Whenever you inspect a NumPy array, check these four attributes:
-1. **\`arr.ndim\`** — Number of axes/dimensions (1 for vector, 2 for table/matrix, 3 for volume/RGB image).
-2. **\`arr.shape\`** — Tuple showing the exact size along each axis, e.g. \`(4,)\` or \`(3, 4)\`.
-3. **\`arr.size\`** — Total count of elements (product of \`shape\`).
-4. **\`arr.dtype\`** — Exact binary data type of every element (\`int64\`, \`float64\`, \`bool\`, etc.).
+### The 4 Simple Checks You Should Always Run on an Array
+Every NumPy array carries 4 helpful labels you can print anytime:
+1. **\`arr.shape\`** — Tells you the size of the grid (for example, \`(4,)\` means 4 items in a row; \`(3, 4)\` means 3 rows and 4 columns).
+2. **\`arr.ndim\`** — Counts how many directions it has (\`1\` for a flat list, \`2\` for a table, \`3\` for a 3-D stack).
+3. **\`arr.size\`** — Total count of numbers inside the array.
+4. **\`arr.dtype\`** — Tells you the exact number type stored inside (like \`int64\` for whole numbers or \`float64\` for decimals).
 
-### What Vectorization Really Means
-**Vectorization** means expressing element-by-element math as whole-array operations (\`prices * 1.18\`) instead of writing a Python \`for\` loop. You write cleaner, shorter code that reads like math *and* delegates the loop to fast compiled C code.`,
+### What Does "Vectorization" Mean?
+Don't let the big word scare you! **Vectorization** simply means **doing math on the whole array at once without writing a \`for\` loop**:
+- With a loop: *"Take price 1, multiply by 1.18. Take price 2, multiply by 1.18..."*
+- Vectorized: \`prices * 1.18\` — clean, shorter, easier to read, and dramatically faster!`,
 
   language: "python",
   example: `import sys
 import numpy as np
 
-# 1. Standard Python list: mixed pointers, no elementwise math
+# 1. Normal Python list: we need a loop to add 18% tax to each price
 py_prices = [100, 200, 300, 400]
 taxed_list = [p * 1.18 for p in py_prices]
 
-# 2. NumPy ndarray: contiguous typed memory + vectorized math
+# 2. NumPy array: all prices sit together, so we multiply all of them in 1 line
 np_prices = np.array([100, 200, 300, 400], dtype=np.float64)
 taxed_array = np_prices * 1.18
 
@@ -96,99 +94,100 @@ Python list container bytes: 88 | NumPy buffer bytes: 32`,
     {
       line: "import sys",
       explanation:
-        "Imports Python's built-in `sys` module so we can call `sys.getsizeof(...)` to inspect how many bytes the Python list container takes in memory.",
+        "Loads Python's built-in `sys` helper so we can check how many bytes of memory the Python list uses.",
     },
     {
       line: "import numpy as np",
       explanation:
-        "Loads the NumPy library under the universal community alias `np`. Using `np` keeps code concise and readable across all tutorials and production codebases.",
+        "Loads NumPy and gives it the short nickname `np` so we can write `np.array(...)` instead of `numpy.array(...)` every time.",
     },
     {
       line: "py_prices = [100, 200, 300, 400]",
       explanation:
-        "Creates a standard Python list holding references (pointers) to 4 separate integer objects in memory.",
+        "Creates a normal Python list holding 4 prices.",
     },
     {
       line: "taxed_list = [p * 1.18 for p in py_prices]",
       explanation:
-        "Because a Python list cannot multiply every item by `1.18` directly (`py_prices * 1.18` raises a `TypeError`), we must write an explicit loop/comprehension to visit each element in Python.",
+        "In normal Python, writing `py_prices * 1.18` causes an error, so we have to loop through every price one by one.",
     },
     {
       line: "np_prices = np.array([100, 200, 300, 400], dtype=np.float64)",
       explanation:
-        "Converts the Python list into a contiguous NumPy `ndarray` and explicitly sets `dtype=np.float64` (8-byte IEEE floating-point numbers) because prices and tax calculations involve decimals.",
+        "Turns the list into a NumPy array and tells NumPy to store decimal numbers (`float64`) because tax calculations create decimals.",
     },
     {
       line: "taxed_array = np_prices * 1.18",
       explanation:
-        "Vectorized multiplication: NumPy broadcasts the scalar `1.18` across the whole buffer and computes all 4 products in compiled C code without a Python `for` loop.",
+        "Multiplies EVERY price by `1.18` at the exact same time—no `for` loop needed!",
     },
     {
       line: "print('Shape / ndim / size / dtype:', np_prices.shape, ...)",
       explanation:
-        "Prints the 4 fundamental array metadata attributes: `(4,)` means a 1-D vector of length 4; `ndim=1`; `size=4` total items; `dtype=float64`.",
+        "Checks the 4 basic labels: `(4,)` means 4 numbers in 1 row, `ndim=1` means 1 direction, `size=4` total items, `dtype=float64`.",
     },
     {
       line: "print('Python list container bytes:', sys.getsizeof(py_prices), '| NumPy buffer bytes:', np_prices.nbytes)",
       explanation:
-        "Compares memory footprint: `py_prices` alone uses 88 bytes *just for the pointer list* (plus ~112 bytes for the 4 integer objects = ~200 bytes total), whereas `np_prices.nbytes` stores all 4 `float64` values directly in 32 bytes (4 × 8 bytes).",
+        "Shows memory savings: the NumPy array holds all 4 numbers neatly inside just 32 bytes, while the Python list needs 88 bytes just for the outer list (plus extra memory for each number box).",
     },
   ],
 
   visualizationTips: [
-    "Picture a Python list as a coat-check ticket board: the list holds tickets (pointers), and you have to walk to 4 separate lockers in RAM to fetch each number.",
-    "Picture a NumPy ndarray as an egg carton: every slot holds the exact same size/type of item packed shoulder-to-shoulder, so the CPU knows slot `i` is always at `start_address + i * itemsize`.",
-    "Remember: `shape` tells you the dimensions like `(rows, cols)`, while `size` is always `rows * cols`.",
+    "Picture a Python list like 4 separate gift boxes tied with string, and a NumPy array like a single 4-slot ice tray where every cube is the same size.",
+    "Remember: `shape` tells you rows and columns (like `(3, 4)`), while `size` is simply the total count (`3 × 4 = 12`).",
   ],
 
   tipsAndTricks: [
-    "Always import NumPy as `import numpy as np` — every Data Science codebase and interview expects this convention.",
-    "Specify `dtype=np.float64` (or `float`) upfront when creating arrays that will undergo division, scaling, or standardization.",
-    "Avoid growing a NumPy array inside a loop with `np.append()` — it copies the entire array on every iteration (`O(n^2)`). Collect in a Python list first, then convert once with `np.array(...)`.",
+    "Always write `import numpy as np` at the top of your file—every Python data scientist uses `np`.",
+    "If your numbers will have decimals (like prices or averages), pass `dtype=float` when creating the array.",
+    "Do not call `np.append()` inside a `for` loop—it rebuilds the whole carton from scratch every time! Build a normal Python list first, then convert once with `np.array(my_list)`.",
   ],
 
   tasks: [
     {
       level: "Easy",
-      task: "Convert the Python list `[10, 20, 30, 40, 50]` into a NumPy `float64` array and print its `shape`, `ndim`, `size`, and `dtype`.",
-      check: "shape is (5,), ndim is 1, size is 5, dtype is float64.",
-      hint: "Pass `dtype=np.float64` as the second argument to `np.array(...)`.",
+      task: "Step 1 (Warm-Up): Put 5 student marks `[60, 75, 80, 90, 95]` into a NumPy array and print the array along with its `size` and `shape`.",
+      check: "Prints `[60 75 80 90 95]`, size `5`, and shape `(5,)`.",
+      hint: "Use `marks = np.array([60, 75, 80, 90, 95])` and print `marks`, `marks.size`, `marks.shape`.",
       solution: `import numpy as np
-arr = np.array([10, 20, 30, 40, 50], dtype=np.float64)
-print(arr.shape, arr.ndim, arr.size, arr.dtype)`,
+marks = np.array([60, 75, 80, 90, 95])
+print("Marks:", marks)
+print("Total students:", marks.size, "| Shape:", marks.shape)`,
     },
     {
       level: "Medium",
-      task: "Compare Python list `* 2` vs NumPy array `* 2` on `[1, 2, 3]` and print both results.",
-      check: "Python list becomes `[1, 2, 3, 1, 2, 3]`; NumPy array becomes `[2 4 6]`.",
-      hint: "Create `lst = [1, 2, 3]` and `arr = np.array(lst)`, then multiply each by `2`.",
+      task: "Step 2 (No-Loop Math): Give every student 5 bonus marks at once without writing a `for` loop.",
+      check: "Prints `[65 80 85 95 100]`.",
+      hint: "Just add `+ 5` directly to your NumPy array: `marks + 5`.",
       solution: `import numpy as np
-lst = [1, 2, 3]
-arr = np.array(lst)
-print("List * 2:", lst * 2)
-print("Array * 2:", arr * 2)`,
+marks = np.array([60, 75, 80, 90, 95])
+updated = marks + 5
+print("With bonus:", updated)`,
     },
     {
       level: "Hard",
-      task: "Observe type upcasting: pass a mixed list `[1, 2.5, 3]` and `[1, '2', 3]` into `np.array(...)` and explain why NumPy changed the `dtype`.",
-      check: "`[1, 2.5, 3]` upcasts to `float64`; `[1, '2', 3]` upcasts to string (`<U...`) because an ndarray can only hold ONE dtype.",
-      hint: "Print `arr.dtype` for both arrays.",
+      task: "Step 3 (Spot the Difference): Try `[1, 2, 3] * 2` (Python list) vs `np.array([1, 2, 3]) * 2` (NumPy array) and observe what changes when you mix `[1, 2.5, 3]`.",
+      check: "List repeats `[1, 2, 3, 1, 2, 3]`; NumPy multiplies `[2 4 6]`. Mixed `[1, 2.5, 3]` becomes all `float64` decimals.",
+      hint: "Print `a.dtype` for `np.array([1, 2.5, 3])`.",
       solution: `import numpy as np
-a = np.array([1, 2.5, 3])
-b = np.array([1, "2", 3])
-print("int + float ->", a, a.dtype)
-print("int + str   ->", b, b.dtype)`,
+lst = [1, 2, 3]
+arr = np.array(lst)
+mixed = np.array([1, 2.5, 3])
+print("List * 2:", lst * 2)
+print("NumPy * 2:", arr * 2)
+print("Mixed becomes:", mixed, "| dtype:", mixed.dtype)`,
     },
     {
       level: "Professional",
-      task: "Demonstrate why `np.append` inside a loop is an anti-pattern and convert a pre-built Python list into an ndarray in one call.",
-      check: "Verify both produce identical arrays `[0, 1, ..., 999]` and explain why building the list first avoids repeated memory reallocation.",
-      hint: "Build `rows = [i * 2 for i in range(1000)]` then call `np.array(rows)`.",
+      task: "Step 4 (Real-Life Bill): Create an array of 4 product prices `[100, 250, 80, 400]`, apply an 18% GST (`* 1.18`), and print the grand total bill.",
+      check: "Total bill equals `979.4`.",
+      hint: "Multiply the float array by `1.18`, then call `.sum()`.",
       solution: `import numpy as np
-data = [i * 2 for i in range(1000)]
-arr = np.array(data, dtype=np.int64)
-assert arr.shape == (1000,) and arr[-1] == 1998
-print("Built in single allocation:", arr.shape, arr.nbytes, "bytes")`,
+prices = np.array([100, 250, 80, 400], dtype=np.float64)
+with_gst = prices * 1.18
+print("Prices with GST:", with_gst)
+print("Grand total:", round(with_gst.sum(), 2))`,
     },
   ],
 
@@ -196,55 +195,40 @@ print("Built in single allocation:", arr.shape, arr.nbytes, "bytes")`,
     {
       type: "Theoretical",
       difficulty: "Easy",
-      question: "What is NumPy, and why is a NumPy `ndarray` much faster and more memory-efficient than a Python `list` for numerical computation?",
+      question: "What is NumPy, and why is a NumPy array faster and smaller than a normal Python list?",
       answer:
-        "NumPy (Numerical Python) provides the homogeneous, N-dimensional `ndarray`. It beats Python lists for three reasons: (1) **Contiguous memory** — elements of a single `dtype` sit side-by-side in RAM instead of scattered `PyObject` pointers, improving CPU cache locality and shrinking memory per element; (2) **No per-element type checks** — Python loops check element types at runtime on every step, whereas NumPy checks the `dtype` once; (3) **Compiled C/SIMD/BLAS kernels** — vectorized operations execute tight C loops and CPU vector instructions.",
-      trap: "Don't say 'NumPy makes every operation O(1)' or 'NumPy is always faster for 5 elements.' On tiny arrays, NumPy function-call overhead can be slower than plain Python; its speed shines on large arrays and matrix operations.",
+        "NumPy (Numerical Python) gives us the `ndarray`—a grid where every value has the exact same data type and sits side-by-side in memory. A normal Python list stores separate wrapper objects scattered in memory and checks each item's type on every loop step. NumPy skips those per-item checks and runs math directly inside fast compiled C code.",
+      trap: "Don't say 'NumPy is always faster even for 3 numbers.' For tiny lists of 3–5 items, Python can be just as quick—NumPy shines as data grows into thousands or millions of numbers.",
     },
     {
       type: "Theoretical",
       difficulty: "Medium",
-      question: "When would you choose a Python `list`, a NumPy `ndarray`, or a pandas `DataFrame`?",
+      question: "When should you use a Python `list`, a NumPy `ndarray`, or a pandas `DataFrame`?",
       answer:
-        "Use a **Python `list`** for general-purpose dynamic collections, heterogeneous items, or when appending items incrementally before converting. Use a **NumPy `ndarray`** for homogeneous numerical computation, linear algebra, multi-dimensional grids (images/tensors), and ML feature matrices. Use a **pandas `DataFrame`** for tabular data with named columns, mixed column types (dates, strings, floats), missing-value handling, SQL-style joins, and groupby aggregations.",
-      trap: "Candidates often say 'always use pandas.' In ML training loops, image processing, or custom numerical algorithms, pandas index-alignment overhead slows things down—extracting `.to_numpy()` is standard.",
+        "Use a **Python `list`** for small general collections or mixed data types (like names + numbers). Use a **NumPy `ndarray`** when doing math on grids of numbers (prices, sensor data, images, ML features). Use a **pandas `DataFrame`** when working with spreadsheet-style tables that have column names, dates, text categories, and missing cells.",
+      trap: "Don't say 'always use pandas for everything.' Inside machine learning and matrix math, NumPy is lighter and faster because it has no row/column label overhead.",
     },
     {
       type: "Theoretical",
       difficulty: "Medium",
-      question: "What happens if you pass mixed data types like `[1, 2.5, 'hello']` into `np.array()`?",
+      question: "What happens if you put both numbers and text like `[1, 2.5, 'hello']` inside `np.array()`?",
       answer:
-        "Because an `ndarray` must store one uniform `dtype` across every element, NumPy **upcasts** all elements to the most general compatible type in the hierarchy (`bool -> int -> float -> complex -> string -> object`). For `[1, 2.5, 'hello']`, all elements become Unicode strings (`<U32`), which silently breaks arithmetic unless caught.",
-      trap: "Forgetting this silent string upcasting when cleaning dirty CSV columns is a classic real-world bug.",
+        "Because every slot in a NumPy array must share ONE single type, NumPy automatically converts (`upcasts`) all items to the most flexible type—here, **text strings** (`'1'`, `'2.5'`, `'hello'`). Once they become strings, math like `+ 1` will fail!",
+      trap: "Always check `.dtype` after loading messy data so you catch accidental string conversion early.",
     },
     {
       type: "Practical",
       difficulty: "Easy",
-      question: "Given `prices = [120, 250, 80, 400]` and a 10% discount, write a NumPy function `apply_discount(prices, pct)` that returns a `float64` array of discounted prices without using a Python `for` loop.",
-      answer:
-        "Convert the input once with `np.asarray(prices, dtype=np.float64)` and multiply by `(1 - pct / 100.0)` vectorized.",
+      question: "Write a clean NumPy function `apply_discount(prices, pct)` that takes a list of prices like `[100, 200, 300]` and returns a new `float64` array with `pct`% subtracted, with zero Python loops.",
+      answer: "Convert the input to a `float64` NumPy array and multiply by `(1 - pct / 100)`.",
       code: `import numpy as np
 
 def apply_discount(prices, pct):
     arr = np.asarray(prices, dtype=np.float64)
     return arr * (1.0 - pct / 100.0)
 
-print(apply_discount([120, 250, 80, 400], 10))  # [108. 225.  72. 360.]`,
-      trap: "Using `np.array(prices)` without `dtype=np.float64` works when multiplying by a float, but `np.asarray(..., dtype=np.float64)` guarantees consistent output dtype even when `pct=0`.",
-    },
-    {
-      type: "Practical",
-      difficulty: "Medium",
-      question: "How do you compute the total memory (in bytes) used by a `1000 x 50` `float64` matrix vs a `float32` matrix, and verify it in NumPy?",
-      answer:
-        "`1000 * 50 = 50,000` elements. `float64` takes 8 bytes per element (`400,000` bytes ≈ 390.6 KB); `float32` takes 4 bytes per element (`200,000` bytes ≈ 195.3 KB). You verify with `arr.nbytes` and `arr.itemsize`.",
-      code: `import numpy as np
-
-m64 = np.zeros((1000, 50), dtype=np.float64)
-m32 = np.zeros((1000, 50), dtype=np.float32)
-print("float64 bytes:", m64.nbytes, "itemsize:", m64.itemsize)
-print("float32 bytes:", m32.nbytes, "itemsize:", m32.itemsize)`,
-      trap: "Using `sys.getsizeof(arr)` includes the ~128-byte Python wrapper header; `arr.nbytes` measures the exact data buffer size (`size * itemsize`).",
+print(apply_discount([100, 200, 300], 10))  # [ 90. 180. 270.]`,
+      trap: "Using `dtype=np.float64` guarantees decimal accuracy even if the discount is `0`.",
     },
   ],
 };

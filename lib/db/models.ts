@@ -84,6 +84,36 @@ export interface ISubmission {
   submittedAt: Date;
   note: string;
   link: string;
+  status?: "submitted" | "reviewed" | "needs_revision";
+  trainerNote?: string;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type AttendanceStatus = "present" | "absent" | "late" | "excused";
+
+export interface IAttendance {
+  student: mongoose.Types.ObjectId;
+  batch: mongoose.Types.ObjectId | null;
+  /** Local calendar day as YYYY-MM-DD — one attendance record per student per day. */
+  date: string;
+  status: AttendanceStatus;
+  note: string;
+  markedBy: mongoose.Types.ObjectId | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export type FeedKind = "announcement" | "session" | "resource" | "reminder";
+
+export interface IFeedPost {
+  batch: mongoose.Types.ObjectId | null;
+  author: mongoose.Types.ObjectId;
+  title: string;
+  body: string;
+  kind: FeedKind;
+  link: string;
+  pinned: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -170,10 +200,51 @@ const SubmissionSchema = new Schema<ISubmission>(
     submittedAt: { type: Date, required: true, default: Date.now },
     note: { type: String, default: "" },
     link: { type: String, default: "" },
+    status: {
+      type: String,
+      enum: ["submitted", "reviewed", "needs_revision"],
+      default: "submitted",
+    },
+    trainerNote: { type: String, default: "" },
   },
   { timestamps: true }
 );
 SubmissionSchema.index({ assignment: 1, student: 1 }, { unique: true });
+
+const AttendanceSchema = new Schema<IAttendance>(
+  {
+    student: { type: ObjectId, ref: "User", required: true, index: true },
+    batch: { type: ObjectId, ref: "Batch", default: null, index: true },
+    date: { type: String, required: true, index: true },
+    status: {
+      type: String,
+      enum: ["present", "absent", "late", "excused"],
+      required: true,
+      default: "present",
+    },
+    note: { type: String, default: "", trim: true },
+    markedBy: { type: ObjectId, ref: "User", default: null },
+  },
+  { timestamps: true }
+);
+AttendanceSchema.index({ student: 1, date: 1 }, { unique: true });
+
+const FeedPostSchema = new Schema<IFeedPost>(
+  {
+    batch: { type: ObjectId, ref: "Batch", default: null, index: true },
+    author: { type: ObjectId, ref: "User", required: true },
+    title: { type: String, required: true, trim: true },
+    body: { type: String, default: "", trim: true },
+    kind: {
+      type: String,
+      enum: ["announcement", "session", "resource", "reminder"],
+      default: "announcement",
+    },
+    link: { type: String, default: "", trim: true },
+    pinned: { type: Boolean, default: false },
+  },
+  { timestamps: true }
+);
 
 export const User: Model<IUser> =
   (models.User as Model<IUser>) || model<IUser>("User", UserSchema);
@@ -195,3 +266,11 @@ export const Assignment: Model<IAssignment> =
 export const Submission: Model<ISubmission> =
   (models.Submission as Model<ISubmission>) ||
   model<ISubmission>("Submission", SubmissionSchema);
+
+export const Attendance: Model<IAttendance> =
+  (models.Attendance as Model<IAttendance>) ||
+  model<IAttendance>("Attendance", AttendanceSchema);
+
+export const FeedPost: Model<IFeedPost> =
+  (models.FeedPost as Model<IFeedPost>) ||
+  model<IFeedPost>("FeedPost", FeedPostSchema);

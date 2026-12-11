@@ -11,7 +11,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { EmptyState } from "@/components/common/empty-state";
-import { PageHeader } from "@/components/portal/portal-page-header";
+import { PortalHeroBanner } from "@/components/portal/motion-charts";
 import { StarDisplay } from "@/components/common/star-rating";
 import { StatCard } from "@/components/common/stat-card";
 import { Badge } from "@/components/ui/badge";
@@ -111,17 +111,32 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={`Good to see you, ${session.name.split(" ")[0]}`}
-        description="Everything happening across your batches today."
+      <PortalHeroBanner
+        eyebrow="Live Training Command Center"
+        title={`Welcome back, ${session.name.split(" ")[0]}`}
+        subtitle="Track student roll call, publish class feed announcements, review daily session logs, and export weekly reports."
+        imageSrc="/courses/data-science-ecosystem.jpg"
+        imageAlt="Training portal visual"
       >
-        <Link href="/admin/activities" className={buttonVariants({ variant: "outline", size: "sm" })}>
-          Review activity
+        <Link
+          href="/admin/attendance"
+          className="inline-flex h-9 items-center rounded-xl bg-cyan-400 px-3.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300"
+        >
+          Mark attendance
         </Link>
-        <Link href="/admin/reports" className={buttonVariants({ size: "sm" })}>
-          Download report
+        <Link
+          href="/admin/feed"
+          className="inline-flex h-9 items-center rounded-xl border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+        >
+          Post to class feed
         </Link>
-      </PageHeader>
+        <Link
+          href="/admin/reports"
+          className="inline-flex h-9 items-center rounded-xl border border-white/20 bg-white/10 px-3.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+        >
+          Reports &amp; charts
+        </Link>
+      </PortalHeroBanner>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard label="Active batches" value={activeBatches} icon={Users} hint={`${activeStudents} students enrolled`} />

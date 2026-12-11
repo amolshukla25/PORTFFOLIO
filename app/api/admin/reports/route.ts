@@ -27,8 +27,9 @@ export async function GET(req: Request) {
     if (!isValidDateKey(date)) {
       return fail("Invalid date. Use YYYY-MM-DD.", 400);
     }
+    const batchId = url.searchParams.get("batchId") || undefined;
 
-    const report = await buildReport(period, fromDateKey(date));
+    const report = await buildReport(period, fromDateKey(date), batchId);
 
     if (url.searchParams.get("format") !== "csv") {
       return ok(report);

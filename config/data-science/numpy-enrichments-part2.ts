@@ -143,15 +143,15 @@ print(round(cosine_similarity([1, 2, 3], [2, 4, 6]), 4))  # 1.0`,
   },
 
   "numpy-statistical-tools": {
-    whyItMatters: `### Why Statistical Precision & Edge-Case Guards Matter
-Computing a mean or standard deviation looks trivial until one detail breaks your analysis: NumPy's default \`ddof=0\` (population) vs pandas' default \`ddof=1\` (sample), unweighted vs quantity-weighted prices, or a constant feature producing \`NaN\` during z-score scaling.`,
-    explanation: `### \`mean\` vs \`average\`, \`ddof=0\` vs \`ddof=1\` & Correlation Caveats
-1. **\`ddof\` (Delta Degrees of Freedom):**
-   - \`arr.std()\` defaults to **\`ddof=0\`** (divides by \`n\`, population std).
-   - \`arr.std(ddof=1)\` divides by \`n - 1\` (**Bessel's correction** for sample std—matches \`pandas.Series.std()\`).
-2. **\`np.mean\` vs \`np.average\`:** \`np.average(prices, weights=units)\` supports weighted averages; \`np.mean\` does not.
-3. **\`np.corrcoef(x, rowvar=False)\`:** By default, \`np.corrcoef\` treats **rows** as variables! For a standard \`(n_samples, n_features)\` matrix, pass **\`rowvar=False\`** so you get a \`(n_features, n_features)\` correlation matrix.
-4. **Correlation != Causation (and Derived-Column Trap):** Correlating \`units\` and \`revenue = units * price\` creates a mechanical correlation because \`revenue\` contains \`units\`.`,
+    whyItMatters: `### Why Averages, Spread & Careful Math Matter (In Simple Words)
+Finding an average seems easy—until small traps sneak in: NumPy and pandas divide standard deviation slightly differently by default (\`n\` vs \`n - 1\`), a single huge outlier pulls a simple average way up, or dividing by zero creates \`NaN\` errors.`,
+    explanation: `### \`mean\` vs \`average\`, \`ddof=0\` vs \`ddof=1\` & Correlation
+1. **Why \`ddof=1\` Matters:**
+   - \`arr.std()\` divides by \`n\` (used when you have the *entire* population).
+   - \`arr.std(ddof=1)\` divides by \`n - 1\` (used when you have a *sample* of data—and matches \`pandas.Series.std()\`).
+2. **Simple Average vs Weighted Average:** \`np.mean(prices)\` treats every price equally. \`np.average(prices, weights=units)\` gives bigger orders more weight so your average price matches \`total_revenue / total_units\`.
+3. **Checking Column Correlation (\`rowvar=False\`):** By default, \`np.corrcoef\` thinks each *row* is a variable. When your variables are *columns* (standard tables), always pass **\`rowvar=False\`**!
+4. **Warning:** Two columns moving together does **not** mean one causes the other (especially when \`revenue = units * price\` is built from \`units\`!).`,
     codeLineByLine: [
       {
         line: "units=df['units'].to_numpy()",
@@ -391,12 +391,14 @@ print("Preds:", preds, "| Most confident row order:", order)`,
   },
 
   "numpy-missing-masked": {
-    whyItMatters: `### Why \`NaN\`, \`inf\` & Masked Arrays Matter
-Real-world data always contains missing sensor readings, division-by-zero \`inf\`s, or corrupted rows. In IEEE-754 floating point, **\`np.nan == np.nan\` is \`False\`**—so naive equality checks (\`arr == np.nan\`) silently fail and poison downstream means, correlations, and ML models!`,
-    explanation: `### Detecting, Handling & Masking Non-Finite Values
-1. **\`NaN\` Rules:** \`np.nan\` only exists in **float** (or complex/object) arrays, never pure integers. \`x == np.nan\` is always \`False\`; always use **\`np.isnan(x)\`**, **\`np.isinf(x)\`**, and **\`np.isfinite(x)\`**.
-2. **Poisoning vs \`nan*\` Functions:** \`np.mean([1, np.nan])\` returns \`nan\`. \`np.nanmean([1, np.nan])\` skips \`NaN\`—**note:** \`nanmean\` still fails if \`inf\` is present, so filter with \`np.isfinite\` first!
-3. **Masking vs Imputing:** \`np.ma.masked_invalid(arr)\` hides invalid entries *without inventing fake replacement numbers* and preserves original positions.`,
+    whyItMatters: `### Why Missing Values (\`NaN\`) & \`Infinity\` Need Special Checks
+Real-life data often has blank cells (\`NaN\`, meaning *"Not a Number"*) or accidental divide-by-zero values (\`inf\`, meaning *Infinity*).
+
+Watch out for a classic beginner surprise: in Python and NumPy, **\`np.nan == np.nan\` is \`False\`!** So writing \`if x == np.nan\` never catches missing cells—and one \`NaN\` turns an entire \`.mean()\` or \`.sum()\` into \`NaN\`!`,
+    explanation: `### How to Spot & Handle Missing or Broken Numbers Safely
+1. **Use Built-In Checkers:** Never use \`== np.nan\`. Always use **\`np.isnan(x)\`** (finds missing values), **\`np.isinf(x)\`** (finds infinity), or **\`np.isfinite(x)\`** (returns \`True\` ONLY for normal safe numbers!).
+2. **Skipping \`NaN\`s Safely:** \`np.mean([10, np.nan, 20])\` returns \`nan\`, while \`np.nanmean([10, np.nan, 20])\` skips the blank and gives \`15.0\`. (Tip: filter with \`np.isfinite\` if \`inf\` might also exist!)
+3. **Hiding vs Replacing:** \`np.ma.masked_invalid(arr)\` temporarily hides broken cells without inventing fake numbers.`,
     codeLineByLine: [
       {
         line: "a=np.array([100,np.nan,200,np.inf])",

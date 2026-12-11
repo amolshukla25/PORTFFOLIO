@@ -13,6 +13,7 @@ interface ReportExportProps {
   period: PeriodKind;
   /** Anchor date (YYYY-MM-DD) the report was built for. */
   date: string;
+  batchId?: string;
 }
 
 /** Reads the last table's final Y so the next table continues below it. */
@@ -22,7 +23,7 @@ function lastTableY(target: unknown, fallback: number): number {
   return typeof finalY === "number" ? finalY : fallback;
 }
 
-export function ReportExport({ report, period, date }: ReportExportProps) {
+export function ReportExport({ report, period, date, batchId }: ReportExportProps) {
   const { toast } = useToast();
   const [busy, setBusy] = React.useState<"csv" | "pdf" | null>(null);
 
@@ -32,7 +33,7 @@ export function ReportExport({ report, period, date }: ReportExportProps) {
     setBusy("csv");
     try {
       const res = await fetch(
-        `/api/admin/reports?period=${period}&date=${date}&format=csv`
+        `/api/admin/reports?period=${period}&date=${date}${batchId ? `&batchId=${batchId}` : ""}&format=csv`
       );
       if (!res.ok) throw new Error("Could not build the CSV file.");
 
@@ -97,10 +98,13 @@ export function ReportExport({ report, period, date }: ReportExportProps) {
 
       autoTable(doc, {
         startY: 126,
-        head: [["Student", "Batch", "Days logged", "Avg score", "Hours", "Last logged"]],
+        head: [["Student", "Batch", "Attendance", "Days logged", "Avg score", "Hours", "Last logged"]],
         body: report.students.map((student) => [
           student.name,
           student.batchName,
+          student.attendanceMarked > 0
+            ? `${student.attendancePresent}/${student.attendanceMarked} (${student.attendanceRate}%)`
+            : "-",
           String(student.daysLogged),
           student.avgRating ? student.avgRating.toFixed(1) : "-",
           student.totalHours ? student.totalHours.toFixed(1) : "0",
