@@ -14,6 +14,7 @@ import { PromptsSection } from "@/components/prompts/prompts-section";
 import SkillsCard from "@/components/skills/skills-card";
 import { buttonVariants } from "@/components/ui/button";
 import { COURSES } from "@/config/courses";
+import { getCourseVisual } from "@/config/course-visuals";
 import { experiences } from "@/config/experience";
 import { pagesConfig } from "@/config/pages";
 import { featuredProjects } from "@/config/projects";
@@ -416,10 +417,19 @@ export default function IndexPage() {
                 <Link
                   href={`/courses/${course.id}`}
                   className={cn(
-                    "surface-card hover-lift group flex h-full flex-col p-5 sm:p-6",
+                    "surface-card hover-lift group flex h-full flex-col overflow-hidden",
                     `tone-${(index % 6) + 1}`
                   )}
                 >
+                  <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/60 bg-muted/30">
+                    <img
+                      src={getCourseVisual(course.id).coverImage}
+                      alt={getCourseVisual(course.id).alt}
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col p-5 sm:p-6">
                   <div className="flex items-start justify-between gap-3">
                     <span className="tile-tone h-10 w-10 shrink-0">
                       {getCourseIcon(course.iconName, "h-5 w-5")}
@@ -457,6 +467,7 @@ export default function IndexPage() {
                       Syllabus
                       <Icons.chevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                     </span>
+                  </div>
                   </div>
                 </Link>
               </AnimatedSection>

@@ -87,10 +87,9 @@ export const COURSES: Course[] = [
     instructor: "Amol Shukla",
     iconName: "brain",
     modules: [
-      ...DATA_SCIENCE_LAB_MODULES,
       {
         id: "module-1-foundations",
-        title: "Module 1: Foundations of Python & Ecosystem",
+        title: "Start Here: Python & Data Science Ecosystem",
         description: "Set up the local environment and master Python fundamentals optimized for large data manipulation.",
         lessons: [
           {
@@ -141,9 +140,10 @@ High Scorers (Score > 80): {'amol': 95, 'rahul': 82, 'priya': 88}`
           }
         ]
       },
+      ...DATA_SCIENCE_LAB_MODULES,
       {
         id: "module-2-manipulation",
-        title: "Module 2: Vectorized Computing & Wrangling",
+        title: "Workshop Bridge: Vectorized Computing & Wrangling",
         description: "Transform raw, unstructured datasets into clean, actionable insights using NumPy and Pandas.",
         lessons: [
           {
@@ -225,7 +225,7 @@ Marketing          70000.0                1             4.0`
       },
       {
         id: "module-3-visualizations",
-        title: "Module 3: Visual Analytics",
+        title: "Workshop Bridge: Visual Analytics",
         description: "Design premium visual dashboards that communicate statistical patterns clearly.",
         lessons: [
           {
@@ -282,7 +282,7 @@ Feature_B   0.894236   1.000000
       },
       {
         id: "module-4-ml",
-        title: "Module 4: Machine Learning Foundations",
+        title: "Workshop Bridge: Machine Learning Foundations",
         description: "Fit mathematical models to make predictions on unseen records.",
         lessons: [
           {
@@ -346,7 +346,7 @@ R-squared Score (R2): 0.8072`
       },
       {
         id: "module-5-agentic-ai",
-        title: "Module 5: Agentic AI Pipelines",
+        title: "Applied AI: Agentic Data Pipelines",
         description: "Deploy large language models in an agentic loop to write and execute code dynamically.",
         lessons: [
           {

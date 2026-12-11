@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Stock Market Investing & Portfolio Analytics">
+  <defs>
+    <linearGradient id="sbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#sbg)"/>
+  <g stroke="#e2e8f0" stroke-width="1">
+    <line x1="60" y1="100" x2="740" y2="100"/>
+    <line x1="60" y1="180" x2="740" y2="180"/>
+    <line x1="60" y1="260" x2="740" y2="260"/>
+    <line x1="60" y1="340" x2="740" y2="340"/>
+  </g>
+  <!-- Candlesticks -->
+  <g>
+    <line x1="120" y1="230" x2="120" y2="320" stroke="#10b981" stroke-width="3"/><rect x="106" y="250" width="28" height="48" rx="4" fill="#10b981"/>
+    <line x1="200" y1="200" x2="200" y2="290" stroke="#10b981" stroke-width="3"/><rect x="186" y="216" width="28" height="54" rx="4" fill="#10b981"/>
+    <line x1="280" y1="210" x2="280" y2="285" stroke="#ef4444" stroke-width="3"/><rect x="266" y="228" width="28" height="36" rx="4" fill="#ef4444"/>
+    <line x1="360" y1="165" x2="360" y2="260" stroke="#10b981" stroke-width="3"/><rect x="346" y="182" width="28" height="56" rx="4" fill="#10b981"/>
+    <line x1="440" y1="140" x2="440" y2="230" stroke="#10b981" stroke-width="3"/><rect x="426" y="158" width="28" height="48" rx="4" fill="#10b981"/>
+    <line x1="520" y1="150" x2="520" y2="225" stroke="#ef4444" stroke-width="3"/><rect x="506" y="168" width="28" height="34" rx="4" fill="#ef4444"/>
+    <line x1="600" y1="100" x2="600" y2="200" stroke="#10b981" stroke-width="3"/><rect x="586" y="116" width="28" height="62" rx="4" fill="#10b981"/>
+    <line x1="680" y1="76" x2="680" y2="170" stroke="#10b981" stroke-width="3"/><rect x="666" y="92" width="28" height="58" rx="4" fill="#10b981"/>
+  </g>
+  <!-- Moving Average Line -->
+  <path d="M120 278 Q280 245, 440 190 T680 116" fill="none" stroke="#4f46e5" stroke-width="4" stroke-linecap="round"/>
+  <text x="64" y="58" font-family="Inter,system-ui,sans-serif" font-size="20" font-weight="700" fill="#0f172a">Fundamental Valuation, Candlesticks &amp; Risk Management</text>
+</svg>

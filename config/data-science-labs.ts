@@ -1,4 +1,7 @@
 import type { Module } from "./courses";
+import { NUMPY_CHALLENGES } from "./data-science/numpy-challenges";
+import { NUMPY_LAB_ENRICHMENTS } from "./data-science/numpy-enrichments";
+import { NUMPY_INTRO_LAB } from "./data-science/numpy-intro";
 import { skillLesson, type SkillLab } from "./skill-labs";
 
 const setup = `You need basic variables, lists and function calls, not advanced Python algorithms. If these are new, visit [Python foundations](/courses/python-basics) first.
@@ -24,6 +27,7 @@ net = df.loc[df['returned'].eq(0)].copy()
 Save your notebook and written interpretation. There is no browser code judge and no automatic grading of visual design.`;
 
 const labs: SkillLab[] = [
+  NUMPY_INTRO_LAB,
   {
     id: "numpy-arrays-indexing", title: "NumPy foundations: arrays, shapes and indexing",
     summary: "Move from a Python list to a typed array, inspect shape and select rows with slices and boolean masks.",
@@ -87,7 +91,7 @@ const labs: SkillLab[] = [
       { level: "Easy", task: "Reshape 12 unit values into shape (3,1,4).", check: "Shape is (3,1,4) and size remains 12.", hint: "Use units.reshape(3,1,4).", solution: "units=df['units'].to_numpy()\nvolume=units.reshape(3,1,4)\nprint(volume.shape, volume.size)" },
       { level: "Medium", task: "Return three first-axis blocks using volume[:,0,:].", check: "The result shape is (3,4).", hint: "volume[:,0,:] removes the size-1 axis.", solution: "volume=df['units'].to_numpy().reshape(3,1,4)\nprint(volume[:,0,:].shape)" },
       { level: "Hard", task: "Sum all axes and each axis independently.", check: "Grand total 37 and month totals [10,15,12].", hint: "Use sum() and sum(axis=(1,2)).", solution: "volume=df['units'].to_numpy().reshape(3,1,4)\nprint(volume.sum())\nprint(volume.sum(axis=(1,2)))" },
-      { level: "Professional", task: "Explain why shape (3,1,4) differs from shape (3,4).", check: "The student says the extra axis is meaningful in indexing even though total size is equal.", hint: "Compare ndim and reshape semantics.", solution: "a=df['units'].to_numpy().reshape(3,4)\nb=a.reshape(3,1,4)\nprint(a.shape, b.shape, a.ndim, b.ndim)\nassert a.size==b.size==37" },
+      { level: "Professional", task: "Explain why shape (3,1,4) differs from shape (3,4).", check: "The student says the extra axis is meaningful in indexing even though total size is equal.", hint: "Compare ndim and reshape semantics.", solution: "a=df['units'].to_numpy().reshape(3,4)\nb=a.reshape(3,1,4)\nprint(a.shape, b.shape, a.ndim, b.ndim)\nassert a.size==b.size==12 and a.sum()==b.sum()==37" },
     ],
   },
   {
@@ -395,14 +399,23 @@ const labs: SkillLab[] = [
 ];
 
 export const DATA_SCIENCE_LAB_MODULES: Module[] = [
-  { name: "NumPy", start: 0, count: 20, url: "https://numpy.org/doc/stable/user/absolute_beginners.html" },
-  { name: "pandas", start: 20, count: 2, url: "https://pandas.pydata.org/docs/getting_started/intro_tutorials/" },
-  { name: "Matplotlib", start: 22, count: 2, url: "https://matplotlib.org/stable/tutorials/" },
-  { name: "seaborn", start: 24, count: 2, url: "https://seaborn.pydata.org/tutorial.html" },
-  { name: "Plotly", start: 26, count: 2, url: "https://plotly.com/python/getting-started/" },
+  { name: "NumPy", start: 0, count: 21, url: "https://numpy.org/doc/stable/user/absolute_beginners.html" },
+  { name: "pandas", start: 21, count: 2, url: "https://pandas.pydata.org/docs/getting_started/intro_tutorials/" },
+  { name: "Matplotlib", start: 23, count: 2, url: "https://matplotlib.org/stable/tutorials/" },
+  { name: "seaborn", start: 25, count: 2, url: "https://seaborn.pydata.org/tutorial.html" },
+  { name: "Plotly", start: 27, count: 2, url: "https://plotly.com/python/getting-started/" },
 ].map(({name,start,count,url}) => ({
   id: `workshop-${name.toLowerCase()}`,
   title: `${name}: foundations to professional practice`,
-  description: `${count} focused ${name} lessons with ${count * 4} guided assignments, worked examples and a shared downloadable dataset.`,
-  lessons: labs.slice(start,start+count).map(lab => skillLesson(lab,setup+`\n\n[Official ${name} documentation](${url})`)),
+  description: `${count} focused ${name} lessons with ${count * 4} guided assignments, line-by-line code explanations, interview Q&As and a shared downloadable dataset.`,
+  lessons: labs.slice(start,start+count).map((lab) => {
+    const enrichment = NUMPY_LAB_ENRICHMENTS[lab.id];
+    const practice = NUMPY_CHALLENGES[lab.id];
+    const merged: SkillLab = {
+      ...lab,
+      ...enrichment,
+      practice: practice ?? lab.practice,
+    };
+    return skillLesson(merged, setup+`\n\n[Official ${name} documentation](${url})`);
+  }),
 }));

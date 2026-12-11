@@ -10,6 +10,8 @@ coverImage: "/blogs/covers/verified-sessions-hardening-nextjs-portal-auth.webp"
 
 This is the diagnostic path I took through the admin and student portal on this site, what the stripped-down test harness showed, and the two defects that were actually worth fixing.
 
+![Hardened portal auth flow: bcrypt verification, httpOnly JWT cookie, route guard, and live database revocation check.](/blogs/diagrams/auth-session-flow.svg)
+
 ## The architecture under test
 
 The portal is deliberately small:

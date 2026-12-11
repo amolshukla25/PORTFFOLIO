@@ -12,6 +12,7 @@ import { PYTHON_MODULE_3_QUIZZES } from "./python-quizzes/module-3-quizzes";
 import { PYTHON_MODULE_4_QUIZZES } from "./python-quizzes/module-4-quizzes";
 import { PYTHON_MODULE_5_QUIZZES } from "./python-quizzes/module-5-quizzes";
 import { PYTHON_MODULE_6_QUIZZES } from "./python-quizzes/module-6-quizzes";
+import { NUMPY_QUIZZES } from "./data-science/numpy-quizzes";
 
 export interface QuizQuestion {
   id: string;
@@ -36,6 +37,7 @@ export const LESSON_QUIZZES: Record<string, LessonQuiz> = {
   ...PYTHON_MODULE_6_QUIZZES,
 
   // ─── Data Science Hub ─────────────────────────────────────────────────────
+  ...NUMPY_QUIZZES,
   "python-basics": {
     title: "Python Data Science Ecosystem",
     questions: [

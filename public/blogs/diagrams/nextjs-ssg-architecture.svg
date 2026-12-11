@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" role="img" aria-label="Typed TypeScript Config to Static Next.js Learning Hub Architecture">
+  <rect width="880" height="260" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="440" y="34" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#0f172a">Zero-CMS Learning Hub: Typed Config → Prerendered Static HTML</text>
+  <g font-family="Inter,system-ui,sans-serif">
+    <rect x="40" y="70" width="220" height="130" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="150" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#312e81">Typed TS Modules</text>
+    <text x="150" y="128" text-anchor="middle" font-size="11" fill="#475569">config/*.ts · Markdown</text>
+    <text x="150" y="148" text-anchor="middle" font-size="11" fill="#475569">Quizzes · Pyodide Challenges</text>
+    <text x="150" y="168" text-anchor="middle" font-size="11" fill="#475569">Git diffable &amp; type-checked</text>
+
+    <path d="M270 135 L318 135" stroke="#0d9488" stroke-width="3"/>
+    <polygon points="318,129 330,135 318,141" fill="#0d9488"/>
+
+    <rect x="334" y="70" width="212" height="130" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+    <text x="440" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#134e4a">Next.js Build (SSG)</text>
+    <text x="440" y="128" text-anchor="middle" font-size="11" fill="#475569">generateStaticParams()</text>
+    <text x="440" y="148" text-anchor="middle" font-size="11" fill="#475569">remark-gfm server HTML</text>
+    <text x="440" y="168" text-anchor="middle" font-size="11" fill="#475569">JSON-LD LearningResource</text>
+
+    <path d="M556 135 L604 135" stroke="#0d9488" stroke-width="3"/>
+    <polygon points="604,129 616,135 604,141" fill="#0d9488"/>
+
+    <rect x="620" y="70" width="220" height="130" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="730" y="102" text-anchor="middle" font-size="14" font-weight="700" fill="#065f46">Edge CDN Output</text>
+    <text x="730" y="128" text-anchor="middle" font-size="11" fill="#475569">Instant zero-DB page loads</text>
+    <text x="730" y="148" text-anchor="middle" font-size="11" fill="#475569">Full HTML for crawlers</text>
+    <text x="730" y="168" text-anchor="middle" font-size="11" fill="#475569">Client WebAssembly lab</text>
+  </g>
+  <text x="440" y="232" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#64748b">Every lesson compiles at build time with zero database latency or CMS drift.</text>
+</svg>

@@ -18,6 +18,7 @@ import MysqlCourseLanding from "@/components/courses/mysql/course-landing";
 import { MYSQL_COURSE_FACTS } from "@/config/mysql/syllabus";
 import { breadcrumbs, courseSchema as mysqlCourseSchema, datasetSchema, faqSchema, jsonLd, MYSQL_COURSE_FAQ, MYSQL_CONTENT_UPDATED } from "@/lib/mysql-course/seo";
 import { COURSES } from "@/config/courses";
+import { getCourseVisual } from "@/config/course-visuals";
 import { siteConfig } from "@/config/site";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
@@ -260,6 +261,14 @@ export default async function CourseDetailPage({ params }: CoursePageProps) {
             Taught by{" "}
             <span className="font-medium text-foreground">{course.instructor}</span>
           </p>
+
+          <figure className="mt-6 overflow-hidden rounded-2xl border border-border/80 bg-card shadow-xs">
+            <img
+              src={getCourseVisual(course.id).coverImage}
+              alt={getCourseVisual(course.id).alt}
+              className="w-full max-h-[340px] object-cover"
+            />
+          </figure>
 
           {/* Quick facts: one hairline-divided strip instead of four loose chips */}
           <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border/80 bg-border/70 sm:grid-cols-4">

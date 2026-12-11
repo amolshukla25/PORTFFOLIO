@@ -39,6 +39,7 @@ import { useCourseProgress } from "@/hooks/use-course-progress";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import LessonQuiz from "./lesson-quiz";
+import LessonVisualGuide from "./lesson-visual-guide";
 import PythonPlayground from "./python-playground";
 
 interface LessonNotesPageProps {
@@ -557,6 +558,15 @@ export default function LessonNotesPage({ contentHtml }: LessonNotesPageProps) {
             </div>
           </header>
 
+          {/* Animated Visual Diagram & Interactive Function Visualizer */}
+          {!focusMode && (
+            <LessonVisualGuide
+              courseId={course.id}
+              lessonId={activeLesson.id}
+              lessonTitle={activeLesson.title}
+            />
+          )}
+
           {/* Documented Notes Content — pre-rendered on the server so the
               full lesson text is present in the initial HTML for crawlers. */}
           <div className="lesson-prose">
@@ -722,7 +732,7 @@ export default function LessonNotesPage({ contentHtml }: LessonNotesPageProps) {
           )}
 
           {/* Interactive Quiz */}
-          {!focusMode && !["mysql", "data-science"].includes(courseId) && LESSON_QUIZZES[activeLesson.id] && (
+          {!focusMode && courseId !== "mysql" && LESSON_QUIZZES[activeLesson.id] && (
             <section className="my-8 no-print">
               <div className="flex items-center gap-2 mb-3">
                 <Trophy className="h-4 w-4 text-star" />

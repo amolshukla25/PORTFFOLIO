@@ -9,6 +9,8 @@ featured: true
 
 The Transformer architecture has become the foundation of modern artificial intelligence. From GPT-4 to Claude 3.5, almost every state-of-the-art language model relies on this architecture. In this guide, you'll learn the deep mathematics and design decisions behind self-attention and multi-head attention.
 
+![Self-attention projects input tokens into Query, Key, and Value matrices to compute scaled attention weights across multiple heads.](/blogs/diagrams/transformers-attention-map.jpg)
+
 ## The Mathematical Foundations of Self-Attention
 
 To understand why Transformers are so effective, we must look at the math. In traditional recurrent neural networks, processing is sequential, creating a bottleneck. The self-attention mechanism allows parallel processing of all tokens. Each input word is converted into query, key, and value vectors. The dot product of queries and keys determines the attention weights, which are scaled and passed to a softmax function before multiplying with the values.

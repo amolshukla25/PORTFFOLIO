@@ -26,6 +26,7 @@ import {
 
 import PageContainer from "@/components/common/page-container";
 import { COURSES } from "@/config/courses";
+import { getCourseVisual } from "@/config/course-visuals";
 import ChipContainer from "@/components/ui/chip-container";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -425,20 +426,32 @@ export default function CoursesExplorer() {
                     (acc, module) => acc + module.lessons.length,
                     0
                   );
+                  const visual = getCourseVisual(course.id);
 
                   return (
                     <div
                       key={course.id}
-                      className="surface-card hover-lift group relative flex min-w-0 flex-col justify-between p-5 sm:p-6"
+                      className="surface-card hover-lift group relative flex min-w-0 flex-col justify-between overflow-hidden"
                     >
+                      <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-border/60 bg-muted/30">
+                        <img
+                          src={visual.coverImage}
+                          alt={visual.alt}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                          loading="lazy"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+                        <span className="absolute right-3 top-3 inline-flex items-center rounded-full border border-border/70 bg-background/90 px-2.5 py-0.5 text-[11px] font-medium text-foreground backdrop-blur-xs">
+                          {course.difficulty}
+                        </span>
+                      </div>
+
+                      <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
                       <div className="relative space-y-4">
                         <div className="flex items-center justify-between">
                           <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent/10 text-accent transition-colors group-hover:bg-accent/15">
                             {getIcon(course.iconName)}
                           </div>
-                          <span className="inline-flex items-center rounded-full border border-border/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
-                            {course.difficulty}
-                          </span>
                         </div>
 
                         <div className="space-y-2">
@@ -501,6 +514,7 @@ export default function CoursesExplorer() {
                             <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
                           </Link>
                         </div>
+                      </div>
                       </div>
                     </div>
                   );

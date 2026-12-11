@@ -260,6 +260,15 @@ def __run_test_suite__(user_source, tests_json):
 `;
 
   try {
+    // Auto-load built-in Pyodide packages referenced by imports (e.g. numpy)
+    if (typeof pyodide.loadPackagesFromImports === "function") {
+      try {
+        await pyodide.loadPackagesFromImports(userCode);
+      } catch {
+        // Ignore non-Pyodide or syntax-incomplete imports; Python exec will report clearly.
+      }
+    }
+
     // Run setup runner in Pyodide
     pyodide.runPython(runnerScript);
     

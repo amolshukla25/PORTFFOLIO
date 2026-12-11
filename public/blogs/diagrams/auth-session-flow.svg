@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" role="img" aria-label="Verified Session Auth Flow in Next.js 16">
+  <rect width="880" height="260" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="440" y="34" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#0f172a">Hardened Portal Auth: JWT Cookie + Live DB Account Verification</text>
+  <g font-family="Inter,system-ui,sans-serif">
+    <rect x="34" y="72" width="170" height="126" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="119" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#312e81">1. Login POST</text>
+    <text x="119" y="128" text-anchor="middle" font-size="11" fill="#475569">bcrypt verify</text>
+    <text x="119" y="148" text-anchor="middle" font-size="11" fill="#475569">Sign HS256 JWT</text>
+    <text x="119" y="168" text-anchor="middle" font-size="11" fill="#475569">httpOnly SameSite</text>
+
+    <path d="M212 135 L244 135" stroke="#0d9488" stroke-width="3"/>
+    <polygon points="244,129 256,135 244,141" fill="#0d9488"/>
+
+    <rect x="260" y="72" width="180" height="126" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+    <text x="350" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#134e4a">2. Route Guard</text>
+    <text x="350" y="128" text-anchor="middle" font-size="11" fill="#475569">Verify JWT signature</text>
+    <text x="350" y="148" text-anchor="middle" font-size="11" fill="#475569">Check role claim</text>
+    <text x="350" y="168" text-anchor="middle" font-size="11" fill="#475569">/admin vs /student</text>
+
+    <path d="M448 135 L480 135" stroke="#0d9488" stroke-width="3"/>
+    <polygon points="480,129 492,135 480,141" fill="#0d9488"/>
+
+    <rect x="496" y="72" width="176" height="126" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+    <text x="584" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">3. DB Revocation</text>
+    <text x="584" y="128" text-anchor="middle" font-size="11" fill="#475569">Confirm user active</text>
+    <text x="584" y="148" text-anchor="middle" font-size="11" fill="#475569">Check tokenVersion</text>
+    <text x="584" y="168" text-anchor="middle" font-size="11" fill="#475569">Reject disabled ids</text>
+
+    <path d="M680 135 L712 135" stroke="#0d9488" stroke-width="3"/>
+    <polygon points="712,129 724,135 712,141" fill="#0d9488"/>
+
+    <rect x="728" y="72" width="120" height="126" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="788" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#065f46">4. Safe API</text>
+    <text x="788" y="136" text-anchor="middle" font-size="11" fill="#475569">200 Authorized</text>
+    <text x="788" y="158" text-anchor="middle" font-size="11" fill="#dc2626">or 401 Clean</text>
+  </g>
+  <text x="440" y="230" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#64748b">Stateless JWT speed combined with server-side account status &amp; role verification.</text>
+</svg>

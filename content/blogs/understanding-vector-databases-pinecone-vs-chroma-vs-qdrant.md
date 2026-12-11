@@ -9,6 +9,8 @@ featured: false
 
 Vector databases are designed to store and search high-dimensional vector embeddings quickly. In this deep comparison, we'll break down three leading vector databases: Pinecone, ChromaDB, and Qdrant, helping you choose the right store for your AI applications.
 
+![Document chunks are embedded into 3D vectors and indexed in HNSW graph layers for millisecond cosine-similarity search.](/blogs/diagrams/vector-db-hnsw.jpg)
+
 ## The Role of Vector Stores in AI
 
 In natural language processing and semantic search, text is converted into dense vector representations. Standard databases are not built for searching vectors. Vector databases use specialized indexes like Hierarchical Navigable Small World (HNSW) to calculate cosine similarity or Euclidean distance in milliseconds.

@@ -8,6 +8,8 @@ coverImage: "/blogs/covers/shipping-104-free-lessons-without-a-cms.webp"
 
 The [Learning Hub](/courses) on this site serves six courses and 104 lesson pages, with no CMS, no headless API, and no database behind the public content. Every lesson lives in a typed TypeScript file next to the course that owns it. This post explains why that works, where it hurts, and what the build does with all of it.
 
+![Typed TypeScript course configs compile at build time into static HTML and JSON-LD without a database or CMS.](/blogs/diagrams/nextjs-ssg-architecture.svg)
+
 ## The problem with a CMS for long-form teaching notes
 
 A CMS earns its keep when non-engineers publish frequently and content structure changes often. A solo-authored technical curriculum is the opposite case:

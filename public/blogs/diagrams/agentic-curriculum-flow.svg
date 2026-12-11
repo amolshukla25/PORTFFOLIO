@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 280" role="img" aria-label="Agentic AI Curriculum Ordering: Foundations before Prompting">
+  <rect width="880" height="280" rx="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+  <text x="440" y="34" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="16" font-weight="700" fill="#0f172a">Inverting the Curriculum: Model Mental Models Before Prompting</text>
+  <g font-family="Inter,system-ui,sans-serif">
+    <rect x="34" y="68" width="184" height="156" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="2"/>
+    <text x="126" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#4338ca">MODULES 1–3</text>
+    <text x="126" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">LLM Internals</text>
+    <text x="126" y="148" text-anchor="middle" font-size="11" fill="#475569">Tokens &amp; BPE</text>
+    <text x="126" y="168" text-anchor="middle" font-size="11" fill="#475569">Self-Attention</text>
+    <text x="126" y="188" text-anchor="middle" font-size="11" fill="#475569">Sampling &amp; Budgets</text>
+
+    <path d="M226 146 L252 146" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="252,140 264,146 252,152" fill="#0d9488"/>
+
+    <rect x="268" y="68" width="184" height="156" rx="12" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+    <text x="360" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">MODULES 4–6</text>
+    <text x="360" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Reliability &amp; Tools</text>
+    <text x="360" y="148" text-anchor="middle" font-size="11" fill="#475569">Structured JSON</text>
+    <text x="360" y="168" text-anchor="middle" font-size="11" fill="#475569">RAG Grounding</text>
+    <text x="360" y="188" text-anchor="middle" font-size="11" fill="#475569">Tool Schemas</text>
+
+    <path d="M460 146 L486 146" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="486,140 498,146 486,152" fill="#0d9488"/>
+
+    <rect x="502" y="68" width="176" height="156" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+    <text x="590" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">MODULES 7–8</text>
+    <text x="590" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Agentic Loops</text>
+    <text x="590" y="148" text-anchor="middle" font-size="11" fill="#475569">ReAct Planning</text>
+    <text x="590" y="168" text-anchor="middle" font-size="11" fill="#475569">Memory &amp; State</text>
+    <text x="590" y="188" text-anchor="middle" font-size="11" fill="#475569">Sandboxed Exec</text>
+
+    <path d="M686 146 L712 146" stroke="#0d9488" stroke-width="3" stroke-linecap="round"/>
+    <polygon points="712,140 724,146 712,152" fill="#0d9488"/>
+
+    <rect x="728" y="68" width="120" height="156" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+    <text x="788" y="96" text-anchor="middle" font-size="12" font-weight="700" fill="#047857">MODULES 9–10</text>
+    <text x="788" y="122" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Evals &amp; Ops</text>
+    <text x="788" y="152" text-anchor="middle" font-size="11" fill="#475569">Offline Evals</text>
+    <text x="788" y="174" text-anchor="middle" font-size="11" fill="#475569">Cost &amp; Guardrails</text>
+  </g>
+  <text x="440" y="254" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-size="12" fill="#64748b">Students debug failures by understanding token limits, attention, and tool contracts first.</text>
+</svg>

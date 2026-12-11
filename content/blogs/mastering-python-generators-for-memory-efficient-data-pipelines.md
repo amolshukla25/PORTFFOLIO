@@ -9,6 +9,8 @@ featured: true
 
 When processing huge files, loading entire datasets into memory can easily crash your system. Python Generators solve this by streaming data lazily. In this post, you'll learn how to design memory-efficient pipelines using Python generators and yield expressions.
 
+![Side-by-side memory comparison: Python lists allocate O(n) objects in RAM while generators stream one item at a time in O(1) memory.](/blogs/diagrams/python-generator-stream.jpg)
+
 ## Introduction to Iterators and Generators
 
 In Python, any object that implements the iterator protocol can be looped over. Generators are a simple way of creating iterators using functions. A generator uses the yield keyword to return values one at a time, suspending state between iterations, rather than loading the entire list into memory.

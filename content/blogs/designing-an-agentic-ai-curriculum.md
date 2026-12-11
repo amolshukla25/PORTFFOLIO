@@ -10,6 +10,8 @@ Most "learn AI" curricula are organized around tools: here is ChatGPT, here is L
 
 The [AI Tools: LLM & Prompt Engineering Mastery](/courses/ai-tools) course on this site inverts that. Ten modules, 26 lessons, roughly 48 hours of material, and the first six modules are about how models actually behave — before a single prompting technique appears.
 
+![Curriculum flow showing LLM internals, reliability, agentic loops, and evaluations before prompting tricks.](/blogs/diagrams/agentic-curriculum-flow.svg)
+
 ## The ordering problem
 
 A prompt engineer without a model mental model makes a specific, predictable set of mistakes:

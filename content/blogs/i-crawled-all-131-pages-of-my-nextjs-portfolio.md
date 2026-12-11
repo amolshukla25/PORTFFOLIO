@@ -11,6 +11,8 @@ Every portfolio site owner eventually asks the same question: *is Google actuall
 
 This is what that crawl of [amolshukla.online](https://www.amolshukla.online) found across **131 URLs**, which two defects were real, and which "problem" turned out to be a false alarm once I checked the response headers. (The sitemap has grown since the crawl; the numbers here are from the audit itself.)
 
+![131-page crawl audit exposing client-only lesson bodies, duplicate meta snippets, and canonical gaps.](/blogs/diagrams/nextjs-crawler-audit.svg)
+
 ## Why crawl your own site at all
 
 Most SEO advice is about content: write longer posts, target better keywords, add internal links. All true — and all irrelevant if the technical layer is telling Google the wrong thing. A page with a duplicate meta description, a self-canonicalizing filter URL, or a sitemap that contradicts itself will underperform no matter how good the writing is.
